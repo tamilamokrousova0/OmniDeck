@@ -46,18 +46,25 @@ function voiceTranscribeButtonsScript(token) {
       (document.head || document.documentElement).appendChild(st);
     }
 
-    /* Голосовое: ряд сообщений в панели чата (#main) с иконкой аудиоплеера.
-       Видео: превью с play-оверлеем (media-play) или уже загруженный <video>.
-       data-icon переживает редизайны лучше классов (см. voice-message.js). */
-    const VOICE_ICON_SEL = 'span[data-icon*="audio-play"], span[data-icon*="audio-pause"], span[data-icon*="ptt"]';
-    const VIDEO_ICON_SEL = 'span[data-icon*="media-play"], span[data-icon*="video-pip"], span[data-icon*="ptv"]';
+    /* Голосовое: ряд сообщений в панели чата (#main) с аудиоплеером.
+       Видео: превью с play-оверлеем или уже загруженный <video>.
+       Иконки: до декабря 2026 — span[data-icon="audio-play"|"ptt"|…], потом
+       WhatsApp перешёл на <svg><title>ic-…</title> без data-icon (кнопка
+       расшифровки пропала на всех ОС). Смотрим оба варианта. */
+    const iconNames = (root) => Array.from(root.querySelectorAll('span[data-icon], svg > title'))
+      .map((e) => String(e.getAttribute('data-icon') || e.textContent || '').toLowerCase());
+    const hasIcon = (root, re) => iconNames(root).some((n) => re.test(n));
+    const VOICE_RE = /audio-play|audio-pause|ptt|keyboard-voice|^ic-mic/;
+    const VIDEO_RE = /media-play|video-pip|ptv|videocam|play-circle/;
     const rowKind = (row) => {
-      if (row.querySelector(VOICE_ICON_SEL) || row.querySelector('audio')) return 'voice';
+      if (row.querySelector('[data-testid="ptt_audio_body"], [data-testid*="audio"], audio')
+        || hasIcon(row, VOICE_RE)) return 'voice';
       /* GIF WhatsApp — тоже <video>, но без звука: кнопка там бессмысленна */
-      if (row.querySelector('span[data-icon*="gif"]')) return '';
+      if (hasIcon(row, /gif/)) return '';
       const vid = row.querySelector('video');
-      if (vid && vid.loop && !row.querySelector(VIDEO_ICON_SEL)) return '';
-      if (row.querySelector(VIDEO_ICON_SEL) || vid) return 'video';
+      const vidIcon = hasIcon(row, VIDEO_RE);
+      if (vid && vid.loop && !vidIcon) return '';
+      if (vidIcon || vid) return 'video';
       return '';
     };
 

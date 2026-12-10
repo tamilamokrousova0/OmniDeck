@@ -239,6 +239,11 @@ function voiceCaptureScript(voiceId, kind) {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
       } catch (_) { /* не закрылся — не критично */ }
     };
+    /* С декабря 2026 иконки WhatsApp — <svg><title>ic-…</title> без data-icon.
+       iconEl ищет по обоим вариантам и возвращает узел иконки. */
+    const iconEl = (root, re) => Array.from(root.querySelectorAll('span[data-icon], svg > title'))
+      .find((e) => re.test(String(e.getAttribute('data-icon') || e.textContent || '').toLowerCase())) || null;
+    const btnOf = (el) => el && (el.closest('button') || el.closest('[role="button"]'));
     const capTag = IS_VIDEO ? 'VIDEO' : 'AUDIO';
     const mutedByUs = [];
     const proto = HTMLMediaElement.prototype;
@@ -342,14 +347,15 @@ function voiceCaptureScript(voiceId, kind) {
                по *="video" жал именно его — видео уезжало в отдельное
                «картинка-в-картинке» окно вместо инлайнового воспроизведения */
             const vIcon = row.querySelector('span[data-icon="media-play"]')
-              || row.querySelector('span[data-icon*="ptv"]');
+              || row.querySelector('span[data-icon*="ptv"]')
+              || iconEl(row, /^(ic-)?(media-)?play(-arrow)?(-filled)?$|play-circle/);
             const viaV = vIcon && (vIcon.closest('button') || vIcon.closest('[role="button"]') || vIcon);
             if (viaV) return viaV;
             const notPip = [...row.querySelectorAll('button, [role="button"]')]
-              .find((b) => !b.querySelector('span[data-icon*="pip"]') && !/картинка|picture/i.test(b.getAttribute('aria-label') || ''));
+              .find((b) => !b.querySelector('span[data-icon*="pip"]') && !iconEl(b, /pip/) && !/картинка|picture/i.test(b.getAttribute('aria-label') || ''));
             return notPip || null;
           }
-          const icon = row.querySelector('span[data-icon*="audio-play"]');
+          const icon = row.querySelector('span[data-icon*="audio-play"]') || iconEl(row, /audio-play|play-arrow/);
           const viaIcon = icon && (icon.closest('button') || icon.closest('[role="button"]'));
           if (viaIcon) return viaIcon;
           /* новый DOM: у play-кнопки нет data-icon; отличаем её от кнопки
@@ -388,8 +394,8 @@ function voiceCaptureScript(voiceId, kind) {
         }
         /* Вернуть UI пузыря в состояние «пауза», если play успел перещёлкнуть */
         try {
-          const pauseIcon = row.querySelector('span[data-icon*="audio-pause"]');
-          const pauseBtn = pauseIcon && (pauseIcon.closest('button') || pauseIcon.closest('[role="button"]'));
+          const pauseIcon = row.querySelector('span[data-icon*="audio-pause"]') || iconEl(row, /pause/);
+          const pauseBtn = btnOf(pauseIcon);
           if (pauseBtn) pauseBtn.click();
         } catch (_) {}
         closeMediaViewer();
@@ -565,8 +571,8 @@ function voiceCaptureScript(voiceId, kind) {
            переигрывает обратно. Останавливаем через ЕГО кнопку паузы
            (data-icon video-pause / aria-label «Пауза»), pause() — фолбэк. */
         try {
-          const pauseBtn = document.querySelector('span[data-icon="video-pause"]');
-          const btn = pauseBtn && (pauseBtn.closest('button') || pauseBtn.closest('[role="button"]'));
+          const pauseBtn = document.querySelector('span[data-icon="video-pause"]') || iconEl(document, /video-pause|^ic-pause/);
+          const btn = btnOf(pauseBtn);
           if (btn) btn.click();
         } catch (_) {}
         for (const v of document.querySelectorAll('video')) {
@@ -578,8 +584,8 @@ function voiceCaptureScript(voiceId, kind) {
         await new Promise((r) => setTimeout(r, 250));
         /* Контрольный проход: если React успел вернуть воспроизведение */
         try {
-          const again = document.querySelector('span[data-icon="video-pause"]');
-          const btn2 = again && (again.closest('button') || again.closest('[role="button"]'));
+          const again = document.querySelector('span[data-icon="video-pause"]') || iconEl(document, /video-pause|^ic-pause/);
+          const btn2 = btnOf(again);
           if (btn2) btn2.click();
         } catch (_) {}
         closeMediaViewer();
