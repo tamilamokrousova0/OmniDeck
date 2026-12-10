@@ -1155,3 +1155,20 @@ html body select,
 html body option {
   color: var(--text-strong);
 }
+
+/* Включённые избранное/важное в CRM. Правила выше для светлой темы
+   (html[data-theme='light'] .crm-fav-toggle, специфичность 0,2,1) перебивали
+   .is-fav/.is-imp из styles.css (0,2,0): после нажатия кнопка выглядела
+   выключенной, и флажок казался сломанным. */
+html .crm-fav-toggle.is-fav,
+html[data-theme='light'] .crm-fav-toggle.is-fav {
+  background: var(--fav-soft);
+  color: var(--fav);
+}
+html .crm-imp-toggle.is-imp,
+html[data-theme='light'] .crm-imp-toggle.is-imp {
+  background: var(--imp-soft);
+  color: var(--imp);
+}
+html .crm-fav-toggle.is-fav .crm-fav-ic { fill: currentColor; }
+html .crm-imp-toggle.is-imp .crm-imp-ic { fill: currentColor; }
