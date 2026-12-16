@@ -310,7 +310,7 @@ html[data-theme='light'] .sidebar-resize-handle.active {
 
 .account-label {
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 600;
   color: #fff;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   pointer-events: none;
@@ -329,7 +329,7 @@ html[data-theme='light'] .sidebar-resize-handle.active {
   background: var(--red);
   color: #fff;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 18px;
   text-align: center;
   padding: 0 4px;
@@ -681,8 +681,8 @@ html[data-theme='light'] .weather-toggle:hover {
 }
 
 .release-notes-version-title {
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 600;
   margin-bottom: 8px;
 }
 
@@ -1047,7 +1047,7 @@ html[data-theme='light'] .panel {
   font-size: 13px;
   letter-spacing: 0;
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .card-collapsible {
@@ -1179,7 +1179,7 @@ html[data-theme='light'] textarea[readonly] {
   color: var(--text);
   padding: 6px 12px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   min-height: 30px;
   cursor: pointer;
   /* Merged from the later ".btn" epoch (Button Press Micro-animation):
@@ -1365,7 +1365,7 @@ html[data-theme='light'] textarea[readonly] {
 
 .modal-head h3 {
   margin: 0;
-  font-size: 17px;
+  font-size: 15px;
 }
 
 .modal-close-btn {
@@ -1465,7 +1465,7 @@ html[data-theme='light'] textarea[readonly] {
 .crm-hover-header:active { cursor: grabbing; }
 
 .crm-hover-contact {
-  font: 600 14px/1.3 'Segoe UI', system-ui, sans-serif;
+  font: 600 13px/1.3 'Segoe UI', system-ui, sans-serif;
   color: #fff;
   flex: 1;
   min-width: 0;
@@ -1473,7 +1473,7 @@ html[data-theme='light'] textarea[readonly] {
 }
 
 .crm-hover-badge {
-  font: 700 9px/1 'Segoe UI', system-ui, sans-serif;
+  font: 600 10px/1 'Segoe UI', system-ui, sans-serif;
   color: #2d8cf0;
   background: rgba(45, 140, 240, 0.12);
   border: 1px solid rgba(45, 140, 240, 0.3);
@@ -1746,8 +1746,8 @@ html[data-theme='light'] .account-menu-status {
 }
 
 .confirm-hero h3 {
-  font-size: 16px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 600;
   margin: 0;
 }
 
@@ -1851,7 +1851,7 @@ html[data-theme='light'] .account-menu-status {
 
 .account-menu-title {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-strong);
   margin: 0;
   letter-spacing: -0.01em;
@@ -2203,8 +2203,8 @@ html[data-theme='light'] .color-dot.active {
 
 .crm-modal-title h3 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .crm-icon {
@@ -2213,7 +2213,7 @@ html[data-theme='light'] .color-dot.active {
 
 .crm-badge {
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   color: #2d8cf0;
   background: rgba(45, 140, 240, 0.12);
   border: 1px solid rgba(45, 140, 240, 0.25);
@@ -2447,11 +2447,11 @@ html[data-theme='light'] .color-dot.active {
 
 /* ── Hub World Clocks ── */
 .hub-clock-time {
-  font: 500 26px/1 var(--mono);
+  font-family: var(--mono);
+  line-height: 1;
 }
 .hub-clock-label {
-  font: 600 11px/1 'Segoe UI', system-ui, sans-serif;
-  text-transform: uppercase;
+  line-height: 1;
 }
 
 /* ── Zoom Control ── */
@@ -2637,8 +2637,8 @@ html[data-theme='light'] .clocks-add-form input {
 
 .release-notes-main-title {
   margin: 0;
-  font-size: 16px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--text);
 }
 
@@ -3288,7 +3288,7 @@ html[data-density='compact'] .settings-menu-sub { font-size: 12px; }
 html[data-density='spacious'] .settings-menu-item { padding: 15px 16px; }
 html[data-density='spacious'] .settings-menu-list { gap: 11px; }
 html[data-density='spacious'] .settings-menu-ico { width: 40px; height: 40px; }
-html[data-density='spacious'] .settings-menu-title { font-size: 14px; }
+html[data-density='spacious'] .settings-menu-title { font-size: 15px; }
 html[data-density='spacious'] .settings-menu-sub { font-size: 12px; }
 
 /* Scene variants — gentle backdrop tint only (kept as a lightweight accent on
@@ -3837,29 +3837,30 @@ html[data-theme='light'] .add-account-btn:hover {
   background: var(--stroke); border-radius: var(--radius-md);
   border: 2px solid transparent; background-clip: content-box;
 }
-.hub-title {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--text-strong);
-  text-align: left;
-  margin: 0 0 4px;
+/* Шапка хаба: приветствие с датой слева, мировые часы справа — одна строка
+   на оси списка аккаунтов (раньше — три центрированных блока и крупное
+   «OmniDeck», которое и так написано в окне). */
+.hub-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
 }
-/* Greeting line above title */
 .hub-greeting {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-2);
-  margin-bottom: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
 }
 .hub-greeting-icon { font-size: 15px; line-height: 1; }
 .hub-greeting-date {
   font-family: inherit;
   font-variant-numeric: tabular-nums;
-  color: var(--text-4);
+  color: var(--text-3);
   font-size: 12px;
   font-weight: 400;
   text-transform: lowercase;
@@ -3869,11 +3870,11 @@ html[data-theme='light'] .add-account-btn:hover {
    premium top space; one ≤32px row lets the accounts list move up. */
 .hub-clocks {
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   align-items: baseline;
   gap: 16px;
   flex-wrap: wrap;
-  margin: 4px 0 12px;
+  margin: 0;
   padding: 0;
   background: none;
   border: none;
@@ -3887,16 +3888,16 @@ html[data-theme='light'] .add-account-btn:hover {
   gap: 5px;
 }
 .hub-clock-time {
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   color: var(--text-strong);
   font-weight: 600;
 }
 .hub-clock-label {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-3);
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   font-family: var(--sans);
 }
 
@@ -3910,7 +3911,7 @@ html[data-theme='light'] .add-account-btn:hover {
   flex-wrap: wrap;
 }
 .hub-section-title {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   margin: 0;
   color: var(--text-strong);
@@ -3920,7 +3921,7 @@ html[data-theme='light'] .add-account-btn:hover {
   font-family: inherit;
   font-variant-numeric: tabular-nums;
   font-size: 12px;
-  color: var(--text-4);
+  color: var(--text-3);
   margin-left: 6px;
   font-weight: 400;
 }
@@ -4099,7 +4100,7 @@ html[data-theme='light'] .add-account-btn:hover {
 }
 .hub-acct-name {
   font-weight: 600;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-strong);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4117,7 +4118,7 @@ html[data-theme='light'] .add-account-btn:hover {
   background: var(--rose);
   color: #fff;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   display: grid;
   place-items: center;
   font-variant-numeric: tabular-nums;
@@ -4192,9 +4193,8 @@ html[data-theme='light'] .hub-acct-card:hover {
 }
 html[data-theme='light'] .hub-clock-time,
 html[data-theme='light'] .hub-acct-name,
-html[data-theme='light'] .hub-title { color: var(--text-strong); }
 html[data-theme='light'] .hub-clock-label,
-html[data-theme='light'] .hub-greeting { color: var(--text-2); }
+html[data-theme='light'] .hub-greeting { color: var(--text-strong); }
 html[data-theme='light'] .hub-acct-preview,
 html[data-theme='light'] .hub-greeting-date { color: var(--text-3); }
 html[data-theme='light'] .hub-filter-chip { color: var(--text-2); }
@@ -4771,7 +4771,7 @@ html[data-theme='light'] .tmpl-edit-close:hover {
   text-align: center;
 }
 .tmpl-lib-empty-title {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text-2);
   letter-spacing: -0.01em;
@@ -5110,7 +5110,7 @@ html[data-theme='light'] {
   align-items: center;
   gap: 7px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-2, var(--text-3));
   user-select: none;
 }
@@ -5162,11 +5162,11 @@ html[data-theme='light'] {
 .pin-chip-imp .pin-chip-ic { color: var(--imp); }
 .pin-chip-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
 .pin-chip-who {
-  font-size: 12px; font-weight: 700; max-width: 150px;
+  font-size: 12px; font-weight: 600; max-width: 150px;
   overflow: hidden; text-overflow: ellipsis;
 }
 .pin-chip-sub {
-  font-size: 8.5px; color: var(--text-3, var(--text-3)); max-width: 150px;
+  font-size: 10px; color: var(--text-3, var(--text-3)); max-width: 150px;
   overflow: hidden; text-overflow: ellipsis;
 }
 .pin-chip-cnt {
@@ -5175,7 +5175,7 @@ html[data-theme='light'] {
   border-radius: 999px;
   background: var(--rose, #d94040);
   color: #fff;
-  font-size: 9.5px; font-weight: 800; line-height: 15px; text-align: center;
+  font-size: 10px; font-weight: 600; line-height: 15px; text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
@@ -5189,7 +5189,7 @@ html[data-theme='light'] {
   border-radius: 999px;
   background: transparent;
   color: var(--text-2, var(--text-3));
-  font-size: 11px; font-weight: 700;
+  font-size: 11px; font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition: border-color 0.12s ease, color 0.12s ease;
@@ -5217,7 +5217,7 @@ html[data-theme='light'] {
 .pin-feed-pop.hidden { display: none; }
 .pin-feed-pop-cap {
   font-size: 12px;  letter-spacing: 0;
-  color: var(--text-3, var(--text-3)); font-weight: 700; padding: 6px 8px 4px;
+  color: var(--text-3, var(--text-3)); font-weight: 600; padding: 6px 8px 4px;
 }
 .pin-pop-row {
   display: flex;
@@ -5239,7 +5239,7 @@ html[data-theme='light'] {
 .pin-pop-row-imp .pin-pop-ic { color: var(--imp); }
 .pin-pop-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
 .pin-pop-who { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pin-pop-sub { font-size: 9.5px; color: var(--text-3, var(--text-3)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pin-pop-sub { font-size: 10px; color: var(--text-3, var(--text-3)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ── Global contact search (Cmd/Ctrl+K) ─────────────────────────────────── */
 .global-search {
@@ -5318,7 +5318,7 @@ html[data-theme='light'] {
 #hub-unread-total,
 #hub-fav-total,
 #hub-imp-total {
-  font-weight: 700;
+  font-weight: 600;
   margin-left: 4px;
   color: var(--accent);
 }
@@ -5383,7 +5383,7 @@ html[data-theme='light'] {
   flex-shrink: 0;
   max-width: 38%;
   font-weight: 600;
-  font-size: 12.5px;
+  font-size: 13px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -5391,7 +5391,7 @@ html[data-theme='light'] {
 .huf-row-preview {
   flex: 1;
   min-width: 0;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-3);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -5414,7 +5414,7 @@ html[data-theme='light'] {
   height: 18px;
   text-align: center;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 16px;
   padding: 1px 6px;
   border-radius: var(--radius-md, 8px);
@@ -5424,7 +5424,7 @@ html[data-theme='light'] {
 }
 .huf-note {
   text-align: center;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-3);
   padding: 8px 0 2px;
 }
@@ -5459,7 +5459,7 @@ html[data-theme='light'] {
   padding: 14px 20px;
   border-bottom: 1px solid var(--stroke-soft);
 }
-.help-head h2 { margin: 0; font-size: 16px; }
+.help-head h2 { margin: 0; font-size: 15px; }
 .help-close {
   background: transparent;
   border: none;
@@ -5483,7 +5483,7 @@ html[data-theme='light'] {
 }
 .help-section p {
   margin: 5px 0;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--text-2);
 }
@@ -5493,7 +5493,7 @@ html[data-theme='light'] {
   grid-template-columns: auto 1fr;
   gap: 6px 14px;
   align-items: center;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-2);
 }
 .help-hotkeys kbd {
@@ -5539,7 +5539,7 @@ html[data-theme='light'] { color-scheme: light; }
   display: flex;
   width: fit-content;
   gap: 4px;
-  margin: 2px auto 14px;
+  margin: 0 0 14px;
   padding: 4px;
   border-radius: 999px;
   border: 1px solid var(--stroke-soft);
@@ -5560,9 +5560,6 @@ html[data-theme='light'] { color-scheme: light; }
   font-weight: 600;
 }
 
-/* P2: заголовочный блок хаба на одной оси с часами/вкладками */
-.hub-greeting,
-.hub-title { text-align: center; justify-content: center; }
 
 /* P2: панели поиска и справки — те же токены, что у остальных панелей */
 .gs-box,
@@ -5605,8 +5602,8 @@ html[data-theme='light'] { color-scheme: light; }
 .settings-menu-ico { width: 28px; height: 28px; }
 .settings-menu-ico svg { width: 15px; height: 15px; }
 .settings-menu-text { gap: 1px; }
-.settings-menu-title { font-size: 12.5px; }
-.settings-menu-sub { font-size: 10.5px; }
+.settings-menu-title { font-size: 13px; }
+.settings-menu-sub { font-size: 11px; }
 .settings-group-label { margin: 2px 4px 6px; }
 .settings-menu-list + .settings-group-label { margin-top: 14px; }
 
@@ -5632,7 +5629,7 @@ html[data-theme='light'] { color-scheme: light; }
 .panel .btn {
   min-height: 26px;
   padding: 4px 10px;
-  font-size: 11.5px;
+  font-size: 12px;
   border-radius: var(--radius-md);
 }
 /* «Проверить обновление» / «Папка данных» — по фидбэку остаются крупными,
@@ -5640,7 +5637,7 @@ html[data-theme='light'] { color-scheme: light; }
 .panel .btn.settings-check-update {
   min-height: 40px;
   padding: 9px 12px;
-  font-size: 12.5px;
+  font-size: 13px;
   border-radius: var(--radius-lg);
 }
 .panel .btn-icon { min-width: 26px; padding: 4px 0; }
@@ -5659,7 +5656,7 @@ html[data-theme='light'] { color-scheme: light; }
 .toggle-row { padding: 7px 4px; gap: 10px; }
 .toggle-row-text { gap: 2px; }
 .toggle-row-title { font-size: 12px; }
-.toggle-row-hint { font-size: 10.5px; line-height: 1.35; }
+.toggle-row-hint { font-size: 11px; line-height: 1.35; }
 
 /* CRM-драуэр — той же плотности, что панель */
 .modal-card-crm .crm-modal-head { padding: 12px 14px 10px; }
@@ -5709,12 +5706,12 @@ html[data-theme='light'] { color-scheme: light; }
   box-shadow: none;
 }
 .signal-card-icon svg { width: 28px; height: 28px; }
-.signal-card-title { font-size: 17px; font-weight: 700; color: var(--text-strong); }
+.signal-card-title { font-size: 15px; font-weight: 600; color: var(--text-strong); }
 .signal-status-error { color: var(--rose); }
 .signal-status-no_cli { color: var(--warn); }
 .signal-card-acct { font-size: 11px; font-weight: 600; color: var(--text-3); }
 .signal-card-sub { font-size: 12px; color: var(--text-2); line-height: 1.45; max-width: 340px; }
-.signal-card-count { font-size: 12.5px; font-weight: 700; color: var(--text-strong); }
+.signal-card-count { font-size: 13px; font-weight: 600; color: var(--text-strong); }
 .signal-qr {
   width: 200px;
   height: 200px;
@@ -5756,14 +5753,14 @@ html[data-theme='light'] { color-scheme: light; }
   background: #3A76F0;
   border-color: #3A76F0;
   color: #fff;
-  font-weight: 700;
+  font-weight: 600;
   padding: 8px 18px;
   border-radius: 999px;
 }
 .signal-btn-primary:hover { background: #2f63cf; border-color: #2f63cf; }
 .signal-card-e2e {
   margin-top: 14px;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-3);
   line-height: 1.45;
   max-width: 360px;
@@ -5865,8 +5862,8 @@ html[data-theme='light'] .weather-display:hover { border-color: transparent !imp
   padding: 12px 14px 8px;
 }
 .signal-chatlist-head-txt { flex: 1 1 auto; min-width: 0; }
-.signal-chatlist-title { font-size: 14px; font-weight: 700; color: var(--text-strong); }
-.signal-chatlist-sub { font-size: 10.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.signal-chatlist-title { font-size: 15px; font-weight: 600; color: var(--text-strong); }
+.signal-chatlist-sub { font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .signal-desktop-btn {
   flex: 0 0 auto;
   width: 26px;
@@ -5910,8 +5907,8 @@ html[data-theme='light'] .weather-display:hover { border-color: transparent !imp
   display: grid;
   place-items: center;
   color: #fff;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
 }
 .signal-chat-txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }
 .signal-chat-name {
@@ -5923,7 +5920,7 @@ html[data-theme='light'] .weather-display:hover { border-color: transparent !imp
   white-space: nowrap;
 }
 .signal-chat-preview {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-3);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -5945,8 +5942,8 @@ html[data-theme='light'] .weather-display:hover { border-color: transparent !imp
   border-radius: 999px;
   background: #3A76F0;
   color: #fff;
-  font-size: 10.5px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
   line-height: 18px;
   text-align: center;
 }
@@ -5968,8 +5965,8 @@ html[data-theme='light'] .weather-display:hover { border-color: transparent !imp
   background: var(--bg-1);
 }
 .signal-thread-av { flex: 0 0 30px; width: 30px; height: 30px; font-size: 12px; }
-.signal-thread-head-name { font-size: 13px; font-weight: 700; color: var(--text-strong); }
-.signal-thread-head-sub { font-size: 10.5px; color: var(--text-3); }
+.signal-thread-head-name { font-size: 13px; font-weight: 600; color: var(--text-strong); }
+.signal-thread-head-sub { font-size: 11px; color: var(--text-3); }
 .signal-thread-empty {
   flex: 1 1 auto;
   display: flex;
@@ -5981,7 +5978,7 @@ html[data-theme='light'] .weather-display:hover { border-color: transparent !imp
   padding: 24px;
 }
 .signal-thread-empty .signal-card-icon { margin-bottom: 8px; }
-.signal-thread-empty-title { font-size: 17px; font-weight: 700; color: var(--text-strong); }
+.signal-thread-empty-title { font-size: 15px; font-weight: 600; color: var(--text-strong); }
 .signal-thread-empty-sub { font-size: 12px; color: var(--text-3); line-height: 1.5; max-width: 340px; }
 .signal-e2e-pill {
   margin-top: 10px;
@@ -6012,7 +6009,7 @@ html[data-theme='light'] .weather-display:hover { border-color: transparent !imp
 }
 .signal-msg-out .signal-msg-text { color: #fff; }
 .signal-msg-out .signal-msg-time { color: rgba(255, 255, 255, 0.65); }
-.signal-msg-meta { font-size: 10px; font-weight: 700; color: #3A76F0; margin-bottom: 2px; }
+.signal-msg-meta { font-size: 10px; font-weight: 600; color: #3A76F0; margin-bottom: 2px; }
 .signal-msg-text {
   font-size: 13px;
   color: var(--text-strong);
@@ -6026,7 +6023,7 @@ html[data-theme='light'] .weather-display:hover { border-color: transparent !imp
   position: absolute;
   right: 10px;
   bottom: 6px;
-  font-size: 9px;
+  font-size: 10px;
   color: var(--text-4);
   font-variant-numeric: tabular-nums;
 }
@@ -6061,7 +6058,7 @@ html[data-theme='light'] .weather-display:hover { border-color: transparent !imp
 .signal-send-btn svg { margin-left: -1px; }
 .signal-composer-err {
   padding: 4px 16px 8px;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--rose);
   background: var(--bg-1);
 }
@@ -6141,7 +6138,7 @@ html[data-theme='light'] .weather-display:hover { border-color: transparent !imp
   margin-bottom: 4px;
 }
 .signal-msg-out .signal-msg-quote { background: rgba(255,255,255,0.14); border-left-color: rgba(255,255,255,0.7); }
-.signal-msg-quote-author { font-size: 10px; font-weight: 700; color: #3A76F0; }
+.signal-msg-quote-author { font-size: 10px; font-weight: 600; color: #3A76F0; }
 .signal-msg-out .signal-msg-quote-author { color: #fff; }
 .signal-msg-quote-text {
   font-size: 11px;
@@ -6165,7 +6162,7 @@ html[data-theme='light'] .weather-display:hover { border-color: transparent !imp
   background: color-mix(in oklab, #3A76F0 8%, var(--bg-1));
 }
 .signal-reply-bar-txt { flex: 1 1 auto; min-width: 0; }
-.signal-reply-bar-who { font-size: 10.5px; font-weight: 700; color: #3A76F0; }
+.signal-reply-bar-who { font-size: 11px; font-weight: 600; color: #3A76F0; }
 .signal-reply-bar-text {
   font-size: 11px;
   color: var(--text-2);
@@ -6326,7 +6323,7 @@ html[data-theme='light'] .weather-display:hover { border-color: transparent !imp
   font-variant-numeric: tabular-nums;
 }
 .signal-msg-ticks { font-size: 10px; letter-spacing: -1px; opacity: 0.8; }
-.signal-msg-ticks.is-read { opacity: 1; color: #3A76F0; font-weight: 700; }
+.signal-msg-ticks.is-read { opacity: 1; color: #3A76F0; font-weight: 600; }
 
 /* Картинка: кнопка скачивания поверх угла (Franz) */
 .signal-msg-imgwrap { position: relative; display: block; }
@@ -6659,18 +6656,27 @@ div.toggle-row {
   color: var(--text-3);
   white-space: nowrap;
 }
-.hub-acct-type::after {
-  content: '·';
-  margin-left: 6px;
-  color: var(--text-4);
-}
+
 .hub-acct-state {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.hub-acct-sub[data-kind='ok'] .hub-acct-state { color: var(--accent); }
-.hub-acct-sub[data-kind='login'] .hub-acct-state { color: var(--warn); font-weight: 600; }
-.hub-acct-sub[data-kind='frozen'] .hub-acct-state { color: var(--accent-blue); }
+/* Статус — обычным текстом; цвет несёт только точка перед ним, чтобы
+   «Не выполнен вход» не перекрикивал имя аккаунта. */
+.hub-acct-state::before {
+  content: '';
+  display: inline-block;
+  vertical-align: 1px;
+  margin-right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-4);
+}
+.hub-acct-sub[data-kind='ok'] .hub-acct-state::before { background: var(--accent); }
+.hub-acct-sub[data-kind='login'] .hub-acct-state::before { background: var(--warn); }
+.hub-acct-sub[data-kind='frozen'] .hub-acct-state::before { background: var(--accent-blue); }
+.hub-acct-sub[data-kind='login'] .hub-acct-state { color: var(--text-2); }
 .hub-actions-row:empty {
   display: none;
 }

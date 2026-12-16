@@ -67,7 +67,7 @@ html[data-theme='light'] {
   --stroke-soft: rgba(17, 18, 16, 0.06);
   --text-strong: #111210;
   --text-2: #4b4d48;
-  --text-3: #7b7d76;
+  --text-3: #666861; /* AA: ≥4.6:1 на всех светлых фонах (было #7b7d76, 3.4–4.2) */
   --text-4: #a9aba4;
 
   --lime: #7ae64a;
@@ -551,10 +551,6 @@ html[data-theme='light'] .hub-overlay {
   box-shadow: none;
   backdrop-filter: none;
 }
-html .hub-title {
-  letter-spacing: -0.03em;
-  font-weight: 700;
-}
 html .hub-dashboard > .hub-acct-card,
 html .hub-dashboard > .hub-acct-card:last-child,
 html .hub-acct-card,
@@ -803,7 +799,7 @@ html .account-unread {
   background: var(--lime);
   color: var(--on-lime);
   border: 2px solid var(--bg-0);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ── Хаб: шапка без подложек, вкладки-таблетки ── */
@@ -1172,3 +1168,32 @@ html[data-theme='light'] .crm-imp-toggle.is-imp {
 }
 html .crm-fav-toggle.is-fav .crm-fav-ic { fill: currentColor; }
 html .crm-imp-toggle.is-imp .crm-imp-ic { fill: currentColor; }
+
+/* Волна 2: вторичное действие в настройках — тихая ссылка, а не вторая
+   такая же крупная кнопка рядом с «Проверить обновление». */
+html .btn.settings-link,
+html[data-theme='light'] .btn.settings-link {
+  align-self: center;
+  width: auto;
+  min-height: 0;
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+html .btn.settings-link:hover,
+html[data-theme='light'] .btn.settings-link:hover {
+  background: transparent;
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html .btn.settings-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+

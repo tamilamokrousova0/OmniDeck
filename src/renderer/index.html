@@ -158,9 +158,10 @@
         <section id="webviews" class="webviews">
           <div id="hub-screen" class="hub-screen hidden" aria-hidden="true">
             <div id="hub-overlay" class="hub-overlay">
-              <div id="hub-greeting" class="hub-greeting"></div>
-              <div id="hub-title" class="hub-title">OmniDeck</div>
-              <div id="hub-clocks" class="hub-clocks"></div>
+              <div class="hub-head">
+                <div id="hub-greeting" class="hub-greeting"></div>
+                <div id="hub-clocks" class="hub-clocks"></div>
+              </div>
               <div id="hub-tabs" class="hub-filters hub-tabs" role="tablist">
                 <button type="button" id="hub-tab-accounts" class="hub-filter-chip active" role="tab" title="Все аккаунты">Аккаунты</button>
                 <button type="button" id="hub-tab-unread" class="hub-filter-chip" role="tab" title="Все чаты с новыми сообщениями">Непрочитанные<span id="hub-unread-total"></span></button>
@@ -289,7 +290,7 @@
             <div class="settings-about-status"><span class="settings-status-dot"></span><span>Готово к работе</span></div>
           </div>
           <button type="button" id="manual-update" class="btn settings-check-update">Проверить обновление</button>
-          <button type="button" id="open-data-dir" class="btn settings-check-update">Папка данных</button>
+          <button type="button" id="open-data-dir" class="btn settings-link">Открыть папку данных</button>
         </div>
 
         <!-- === Settings DETAIL (section content) === -->

@@ -197,11 +197,6 @@ function updateHubGreeting() {
   dateSpan.textContent = '· ' + dateStr;
   el.append(iconSpan, textSpan, dateSpan);
 
-  const titleEl = document.getElementById('hub-title');
-  if (titleEl) {
-    titleEl.textContent = 'OmniDeck';
-    titleEl.classList.remove('hub-title--motivation');
-  }
 }
 
 /* Синк active-состояния четырёх вкладок сегмент-контрола (index.html
