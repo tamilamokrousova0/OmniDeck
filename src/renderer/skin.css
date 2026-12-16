@@ -153,14 +153,14 @@ html .add-account-option:focus-visible {
 }
 html .btn.btn-primary,
 html[data-theme='light'] .btn.btn-primary {
-  background: linear-gradient(180deg, var(--lime) 0%, var(--lime-deep) 100%);
+  background: var(--lime);
   border-color: transparent;
   color: var(--on-lime);
-  font-weight: 700;
+  font-weight: 600;
 }
 html .btn.btn-primary:hover,
 html[data-theme='light'] .btn.btn-primary:hover {
-  background: linear-gradient(180deg, var(--lime) 0%, var(--lime) 100%);
+  background: var(--lime-deep);
   box-shadow: none;
 }
 html .btn.btn-ghost,
@@ -898,7 +898,7 @@ html .crm-imp-toggle:hover {
   color: var(--text-strong);
 }
 html .modal-card-crm .crm-modal-actions .btn.btn-primary {
-  background: linear-gradient(180deg, var(--lime) 0%, var(--lime-deep) 100%);
+  background: var(--lime);
   color: var(--on-lime);
   border: 0;
   border-radius: var(--pill);

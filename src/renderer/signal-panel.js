@@ -694,7 +694,7 @@ async function transcribeAttachment(account, msg, att, btn) {
   const key = `${account.id}:${msg.ts}`;
   if (_transcribing.has(key)) return;
   _transcribing.add(key);
-  if (btn) { btn.textContent = '⏳ читаю…'; btn.disabled = true; }
+  if (btn) { btn.textContent = 'Читаю…'; btn.disabled = true; }
   _modelProgressTs = Number(msg.ts) || 0; // по нему найдём ЖИВУЮ кнопку после ре-рендера
   try {
     const file = await window.waDeck.signalReadAttachment(att.path);
@@ -704,7 +704,7 @@ async function transcribeAttachment(account, msg, att, btn) {
     }
     // Длительность проверяем на декодированном буфере, до сборки WAV+base64
     const { wav, duration } = await attachmentToWav(file.b64, 900);
-    if (btn) btn.textContent = '⏳ расшифровка…';
+    if (btn) btn.textContent = 'Расшифровка…';
     const res = await window.waDeck.signalTranscribeWav({ wav });
     if (!res?.ok) {
       const msgs = { busy: 'Уже идёт другая расшифровка', no_speech: 'Речь не распознана', no_whisper: 'Модуль распознавания не запускается — проверьте установку приложения', model_declined: '' };
@@ -1160,7 +1160,7 @@ function renderMsg(account, selChat, msg) {
     trBtn.className = 'signal-msg-att signal-att-transcribe';
     trBtn.dataset.ts = String(msg.ts);
     const busyKey = `${account.id}:${msg.ts}`;
-    trBtn.textContent = _transcribing.has(busyKey) ? '⏳ расшифровка…' : '\u{1F3A4} расшифровать';
+    trBtn.textContent = _transcribing.has(busyKey) ? 'Расшифровка…' : 'Расшифровать';
     if (_transcribing.has(busyKey)) trBtn.disabled = true;
     trBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1446,7 +1446,7 @@ function handleEvent(payload) {
     // Событие без accountId — обрабатываем ДО гварда на аккаунт.
     // Первая расшифровка качает модель (~190 МБ), иначе кнопка молча висит.
     const live = _modelProgressTs && _panel?.querySelector(`.signal-att-transcribe[data-ts="${_modelProgressTs}"]`);
-    if (live) live.textContent = `⏳ модель ${payload.pct || 0}%`;
+    if (live) live.textContent = `Модель ${payload.pct || 0}%`;
     return;
   }
   const accountId = String(payload?.accountId || '');

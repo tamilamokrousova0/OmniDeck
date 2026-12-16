@@ -478,7 +478,7 @@ function voiceCaptureScript(voiceId, kind) {
             if (Date.now() > graceUntil && el.paused) break; // не играет — ждать нечего
             if (statusBox) {
               const done = Math.min(dur, Math.max(0, el.currentTime || 0));
-              statusBox.textContent = '⏳ Слушаю видео… ' + Math.round(done) + '/' + Math.round(dur) + ' c';
+              statusBox.textContent = 'Слушаю видео… ' + Math.round(done) + '/' + Math.round(dur) + ' c';
             }
             await new Promise((r) => setTimeout(r, 250));
           }
@@ -645,7 +645,7 @@ async function downloadModel(contents, voiceId, onProgress) {
         const pct = total ? Math.floor((received / total) * 100) : 0;
         if (pct >= lastShown + 5) {
           lastShown = pct;
-          await setStatus(contents, voiceId, `⏳ Загрузка модели распознавания… ${pct}%`);
+          await setStatus(contents, voiceId, `Загрузка модели распознавания… ${pct}%`);
           try { onProgress?.(pct); } catch { /* ignore */ }
         }
       }
@@ -749,7 +749,7 @@ async function transcribeVoiceAt(contents, voiceId, parentWindow, kind = 'voice'
     if (!(await ensureModel(contents, voiceId, parentWindow))) return;
 
     const isVideo = kind === 'video';
-    await setStatus(contents, voiceId, isVideo ? '⏳ Получаю аудио из видео…' : '⏳ Получаю аудио…');
+    await setStatus(contents, voiceId, isVideo ? 'Получаю аудио из видео…' : 'Получаю аудио…');
     const captured = await contents.executeJavaScript(voiceCaptureScript(voiceId, kind));
     if (!captured?.ok) {
       const reasons = {
@@ -765,7 +765,7 @@ async function transcribeVoiceAt(contents, voiceId, parentWindow, kind = 'voice'
 
     await fs.writeFile(wavPath, Buffer.from(captured.wav, 'base64'));
     await setStatus(contents, voiceId,
-      `⏳ Расшифровка (${Math.round(captured.duration)} c аудио)…`);
+      `Расшифровка (${Math.round(captured.duration)} c аудио)…`);
     if (captured.mode === 'realtime') {
       console.log('[voice-transcribe] video captured in realtime mode (MSE)');
     }
@@ -780,7 +780,7 @@ async function transcribeVoiceAt(contents, voiceId, parentWindow, kind = 'voice'
           : 'Речь не распознана — похоже, только музыка или шум', 'error');
       return;
     }
-    await setStatus(contents, voiceId, `${kind === 'video' ? '🎬' : '🎤'} ${text}`, 'final');
+    await setStatus(contents, voiceId, text, 'final');
   } catch (err) {
     console.error('[voice-transcribe]', err);
     await setStatus(contents, voiceId,

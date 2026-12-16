@@ -71,11 +71,40 @@ function voiceTranscribeButtonsScript(token) {
     function makeButton(row, kind) {
       const btn = document.createElement('div');
       btn.className = '__wadeck-voice-btn';
-      btn.textContent = kind === 'video' ? '🎬 расшифровать' : '🎤 расшифровать';
+      /* Тонкая контурная иконка вместо эмодзи 🎤/🎬 — тот же вес, что у иконок
+         оболочки. Через createElementNS: innerHTML в WhatsApp может упереться в
+         Trusted Types. */
+      const NS = 'http://www.w3.org/2000/svg';
+      const ic = document.createElementNS(NS, 'svg');
+      ic.setAttribute('viewBox', '0 0 24 24');
+      ic.setAttribute('width', '12');
+      ic.setAttribute('height', '12');
+      ic.setAttribute('fill', 'none');
+      ic.setAttribute('stroke', 'currentColor');
+      ic.setAttribute('stroke-width', '2');
+      ic.setAttribute('stroke-linecap', 'round');
+      ic.setAttribute('stroke-linejoin', 'round');
+      ic.setAttribute('aria-hidden', 'true');
+      ic.style.cssText = 'flex:0 0 auto;display:block';
+      const paths = kind === 'video'
+        ? ['M15 10l5-3v10l-5-3', 'M3 7h12v10H3z']
+        : ['M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z', 'M19 11a7 7 0 0 1-14 0', 'M12 18v3'];
+      for (const d of paths) {
+        const pth = document.createElementNS(NS, 'path');
+        pth.setAttribute('d', d);
+        ic.appendChild(pth);
+      }
+      const lbl = document.createElement('span');
+      lbl.textContent = 'Расшифровать';
+      btn.appendChild(ic);
+      btn.appendChild(lbl);
       btn.style.cssText = [
         'margin:2px 8px 2px 48px',
         'padding:2px 9px',
         'width:fit-content',
+        'display:flex',
+        'align-items:center',
+        'gap:5px',
         'font-size:11px',
         'line-height:1.5',
         'border-radius:999px',

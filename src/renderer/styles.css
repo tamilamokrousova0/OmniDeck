@@ -297,10 +297,6 @@ html[data-theme='light'] .sidebar-resize-handle.active {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
-@keyframes activeGlow {
-  from { box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 30%, transparent), 0 0 4px color-mix(in srgb, var(--accent) 50%, transparent); }
-  to { box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 6px color-mix(in srgb, var(--accent) 60%, transparent); }
-}
 .account-item.active::before {
   content: '';
   position: absolute;
@@ -561,47 +557,6 @@ html[data-theme='light'] .btn-toolbar-icon.is-active {
   height: 16px;
 }
 
-/* Refresh icon — spin on hover */
-.btn-refresh:hover .icon-refresh {
-  animation: hoverSpin 0.5s ease;
-}
-
-/* Snowflake icon — shimmer on hover */
-.btn-toolbar-icon:hover .icon-snow {
-  animation: snowShimmer 0.6s ease;
-}
-
-/* CRM icon — gentle bounce on hover */
-.btn-crm:hover .icon-crm {
-  animation: gentleBounce 0.4s ease;
-}
-
-/* Settings gear — rotate 45° on hover (Lovable style) */
-.btn-settings:hover .icon-gear {
-  animation: gearTurn 0.3s ease-out forwards;
-}
-
-@keyframes hoverSpin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(280deg); }
-}
-
-@keyframes snowShimmer {
-  0% { opacity: 1; filter: brightness(1); }
-  40% { opacity: 0.7; filter: brightness(1.5); }
-  100% { opacity: 1; filter: brightness(1); }
-}
-
-@keyframes gentleBounce {
-  0% { transform: translateY(0); }
-  40% { transform: translateY(-2px); }
-  100% { transform: translateY(0); }
-}
-
-@keyframes gearTurn {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(90deg); }
-}
 
 /* ── Toolbar Clock ── */
 .toolbar-clock {
@@ -651,13 +606,11 @@ html[data-theme='light'] .btn-toolbar-icon.is-active {
   height: 6px;
   border-radius: 50%;
   background: var(--green);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 60%, transparent);
   flex-shrink: 0;
 }
 
 .active-account-display.is-empty::before {
   background: var(--signal-warn);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--signal-warn) 55%, transparent);
 }
 
 .weather-widget {
@@ -1092,8 +1045,7 @@ html[data-theme='light'] .panel {
 .card h3 {
   margin: 0;
   font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0;
   color: var(--muted);
   font-weight: 700;
 }
@@ -1548,8 +1500,7 @@ html[data-theme='light'] textarea[readonly] {
 .crm-hover-label {
   font: 600 11px/1.2 'Segoe UI', system-ui, sans-serif;
   color: var(--text-3);
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
+  letter-spacing: 0;
 }
 
 .crm-hover-value {
@@ -1921,8 +1872,7 @@ html[data-theme='light'] .account-menu-status {
   margin: 0;
 }
 .account-menu-label > span {
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: 0;
   font-weight: 600;
   font-size: 12px;
   color: var(--muted);
@@ -1961,10 +1911,9 @@ html[data-theme='light'] .account-menu-status {
   display: block;
   font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
   /* Matches .settings-group-label for a unified uppercase voice across
      settings, account modal, and any other section header. */
-  letter-spacing: 0.14em;
+  letter-spacing: 0;
   color: var(--muted);
 }
 
@@ -2723,69 +2672,30 @@ html[data-theme='light'] .clocks-add-form input {
   transform: scale(0.97);
 }
 
-/* ── Staggered Entrance Animations ── */
-@keyframes slideInLeft {
-  from { opacity: 0; transform: translateX(-20px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fadeInDown {
-  from { opacity: 0; transform: translateY(-8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Account items stagger on load */
-.account-item {
-  animation: slideInLeft 0.18s ease-out backwards;
-}
-.account-item:nth-child(1) { animation-delay: 0s; }
-.account-item:nth-child(2) { animation-delay: 0.04s; }
-.account-item:nth-child(3) { animation-delay: 0.08s; }
-.account-item:nth-child(4) { animation-delay: 0.12s; }
-.account-item:nth-child(5) { animation-delay: 0.16s; }
-.account-item:nth-child(6) { animation-delay: 0.2s; }
-.account-item:nth-child(7) { animation-delay: 0.24s; }
-.account-item:nth-child(8) { animation-delay: 0.28s; }
-
-/* Toolbar entrance */
-.toolbar {
-  animation: fadeInDown 0.3s ease-out;
-}
-
-/* Hub overlay entrance */
+/* ── Появление хаба ── */
+/* Hub overlay entrance — короткое появление без сдвига */
 .hub-overlay {
-  animation: fadeInUp 0.4s ease-out;
+  animation: hubFadeIn 0.15s ease-out;
+}
+@keyframes hubFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
-/* Hub clocks entrance */
-.hub-clocks {
-  animation: fadeInUp 0.4s ease-out 0.15s backwards;
-}
 
 /* ── Unread Badge Pop-In Animation (spring-like) ── */
 @keyframes badgePop {
-  0%   { transform: scale(0); }
-  60%  { transform: scale(1.2); }
-  80%  { transform: scale(0.9); }
-  100% { transform: scale(1); }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 .account-unread {
-  animation: badgePop 0.4s ease-out, badgePulse 2s ease-in-out 0.5s 4;
-}
-@keyframes badgePulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.12); }
+  animation: badgePop 0.15s ease-out;
 }
 
 /* Unread indicator in toolbar */
 .unread-indicator:not(.hidden) {
-  animation: badgePop 0.4s ease-out;
+  animation: badgePop 0.15s ease-out;
 }
 
 /* ── Settings Panel Slide-In (uses @keyframes panelSlideIn from line ~1286) ── */
@@ -2852,38 +2762,17 @@ html[data-theme='light'] .clocks-add-form input {
   transform: scale(0.97);
 }
 
-/* ── Template toolbar icon hover ── */
-.btn-template:hover .icon-template {
-  animation: templatePulse 0.4s ease;
-}
-@keyframes templatePulse {
-  0%   { transform: scale(1); }
-  50%  { transform: scale(1.15); }
-  100% { transform: scale(1); }
-}
 
 
 /* ── Voice Message Button ── */
-.btn-voice:hover .icon-voice {
-  animation: voicePulse 0.5s ease;
-}
-@keyframes voicePulse {
-  0%   { transform: scale(1); }
-  40%  { transform: scale(1.15); }
-  100% { transform: scale(1); }
-}
 .btn-voice.is-recording {
   color: var(--green, var(--accent));
   border-color: color-mix(in srgb, var(--accent) 50%, transparent);
-  animation: voiceRecording 1.2s ease-in-out infinite;
-}
-@keyframes voiceRecording {
-  0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent), 0 0 12px color-mix(in srgb, var(--accent) 15%, transparent); }
-  50%      { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 20px color-mix(in srgb, var(--accent) 25%, transparent); }
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 html[data-theme='light'] .btn-voice.is-recording {
   border-color: color-mix(in srgb, var(--accent) 40%, transparent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 15%, transparent), 0 0 10px color-mix(in srgb, var(--accent) 10%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
 }/* ── Context Menu Entrance ── */
 @keyframes contextMenuIn {
   from { opacity: 0; transform: scale(0.95); }
@@ -3088,8 +2977,7 @@ html[data-theme='light'] .settings-back-btn:hover {
 .settings-group-label {
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--muted);
 }
 .settings-group-label + .settings-group-label { margin-top: 18px; }
@@ -3186,7 +3074,8 @@ html[data-theme='light'] .settings-menu-item:hover {
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: var(--radius-lg);
   background: rgba(255, 255, 255, 0.015);
-  font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--muted);
   line-height: 1.7;
@@ -3215,13 +3104,7 @@ html[data-theme='light'] .settings-about {
   height: 6px;
   border-radius: 50%;
   background: var(--green);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent), 0 0 8px color-mix(in srgb, var(--accent) 50%, transparent);
   flex: 0 0 auto;
-  animation: statusPulse 2.4s ease-in-out infinite;
-}
-@keyframes statusPulse {
-  0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent), 0 0 8px color-mix(in srgb, var(--accent) 50%, transparent); }
-  50%      { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent), 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent); }
 }
 
 .settings-check-update {
@@ -3276,8 +3159,7 @@ html[data-theme='light'] .settings-view-detail details.card-collapsible {
   display: flex;
   flex-direction: column;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--muted);
 }
 .settings-view-detail label > input[type="text"],
@@ -3390,7 +3272,6 @@ html[data-theme='light'] .btn-panel-close:hover {
 }
 .save-indicator.is-saved .save-indicator-dot {
   background: var(--green);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 @keyframes saveDotPulse {
   0%, 100% { transform: scale(1); }
@@ -3976,7 +3857,8 @@ html[data-theme='light'] .add-account-btn:hover {
 }
 .hub-greeting-icon { font-size: 15px; line-height: 1; }
 .hub-greeting-date {
-  font-family: var(--mono);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   color: var(--text-4);
   font-size: 12px;
   font-weight: 400;
@@ -4035,7 +3917,8 @@ html[data-theme='light'] .add-account-btn:hover {
   letter-spacing: -0.005em;
 }
 .hub-section-count {
-  font-family: var(--mono);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--text-4);
   margin-left: 6px;
@@ -4404,7 +4287,8 @@ html[data-theme='light'] .card-collapsible[open] > summary { border-bottom-color
 }
 .modal-card-crm .crm-badge {
   font-size: 10px;
-  font-family: var(--mono);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   text-transform: lowercase;
   padding: 2px 6px;
   border-radius: var(--radius-sm);
@@ -4461,8 +4345,7 @@ html[data-theme='light'] .modal-card-crm .crm-badge {
 .modal-card-crm .crm-label {
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--text-4);
   gap: 6px;
 }
@@ -4492,8 +4375,7 @@ html[data-theme='light'] .modal-card-crm .crm-badge {
   justify-content: space-between;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--text-4);
 }
 .modal-card-crm .crm-note-header span { color: var(--text-4); }
@@ -4652,8 +4534,7 @@ html[data-theme='light'] .tmpl-category-chip:hover {
   justify-content: space-between;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--text-4);
 }
 .tmpl-lib-count { color: var(--text-4); }
@@ -4687,8 +4568,7 @@ html[data-theme='light'] .tmpl-category-chip:hover {
   list-style: none;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--text-3);
   padding: 4px 2px;
   cursor: pointer;
@@ -4841,7 +4721,8 @@ html[data-theme='light'] .tmpl-edit-close:hover {
   border-radius: var(--radius-sm);
   background: color-mix(in oklab, var(--tmpl-lang-color, var(--accent)) 18%, transparent);
   color: var(--tmpl-lang-color, var(--accent));
-  font-family: var(--mono);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 600;
   display: grid;
@@ -4855,7 +4736,8 @@ html[data-theme='light'] .tmpl-edit-close:hover {
   gap: 2px;
 }
 .tmpl-lib-lang {
-  font-family: var(--mono);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   font-size: 10px;
   font-weight: 500;
   color: var(--text-4);
@@ -5334,7 +5216,7 @@ html[data-theme='light'] {
 }
 .pin-feed-pop.hidden { display: none; }
 .pin-feed-pop-cap {
-  font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em;
+  font-size: 12px;  letter-spacing: 0;
   color: var(--text-3, var(--text-3)); font-weight: 700; padding: 6px 8px 4px;
 }
 .pin-pop-row {

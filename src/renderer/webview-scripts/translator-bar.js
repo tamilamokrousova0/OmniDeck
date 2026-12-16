@@ -74,7 +74,7 @@ function translatorBarScript(token) {
     }
 
     const LANGS = [
-      { code: 'auto', label: '🔍 Авто' },
+      { code: 'auto', label: 'Авто' },
       { code: 'ru', label: 'Русский' },
       { code: 'en', label: 'Английский' },
       { code: 'de', label: 'Немецкий' },
