@@ -205,13 +205,35 @@ import { refreshWebviewVisibility } from './core/webviews.js';
     const frag = document.createDocumentFragment();
 
     if (!rows.length) {
+      /* Пустое состояние говорит, ЧТО делать: пустой список избранных/важных
+         и «всё прочитано» — разные ситуации, раньше обе звучали одинаково. */
+      const nFav = (state?.favorites || []).length;
+      const nImp = (state?.important || []).length;
+      let title;
+      let hint;
+      if (_feedMode === 'fav') {
+        title = nFav ? 'У избранных всё прочитано' : 'Избранных пока нет';
+        hint = nFav
+          ? `В избранном: ${nFav}. Новые сообщения от них появятся здесь.`
+          : 'Откройте карточку контакта (кнопка «Контакты» вверху) и нажмите звезду.';
+      } else if (_feedMode === 'imp') {
+        title = nImp ? 'У важных всё прочитано' : 'Важных пока нет';
+        hint = nImp
+          ? `В важных: ${nImp}. Новые сообщения от них появятся здесь.`
+          : 'Откройте карточку контакта (кнопка «Контакты» вверху) и нажмите флажок.';
+      } else {
+        title = 'Всё прочитано';
+        hint = 'Чаты с новыми сообщениями из всех аккаунтов появятся здесь.';
+      }
       const empty = document.createElement('div');
       empty.className = 'hub-empty';
-      empty.textContent = _feedMode === 'fav'
-        ? 'Нет непрочитанных у избранных'
-        : _feedMode === 'imp'
-          ? 'Нет непрочитанных у важных'
-          : 'Непрочитанных сообщений нет';
+      const t = document.createElement('div');
+      t.className = 'hub-empty-title';
+      t.textContent = title;
+      const h = document.createElement('div');
+      h.className = 'hub-empty-hint';
+      h.textContent = hint;
+      empty.append(t, h);
       frag.appendChild(empty);
     }
 

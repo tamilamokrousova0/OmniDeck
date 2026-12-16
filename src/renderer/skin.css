@@ -53,6 +53,11 @@
   --green: var(--lime);
   --green-deep: var(--lime-deep);
   --red: #e5484d;
+  /* Фирменные цвета мессенджеров — одинаковы в обеих темах */
+  --brand-wa: #25d366;
+  --brand-tg: #2aabee;
+  --brand-signal: #3a76f0;
+  --brand-signal-deep: #2f63cf;
   --signal-ok: var(--lime);
   --focus-ring: 0 0 0 2px var(--bg-0), 0 0 0 4px var(--lime);
   --app-bg: var(--bg-0);
@@ -662,8 +667,8 @@ html .toast.toast-warn::before {
   border-radius: 50%;
   background: var(--lime);
 }
-html .toast.toast-error::before { background: #ff5a5f; }
-html .toast.toast-warn::before { background: #f2b84b; }
+html .toast.toast-error::before { background: var(--red); }
+html .toast.toast-warn::before { background: var(--warn); }
 html .update-toast,
 html[data-theme='light'] .update-toast {
   background: var(--bg-1);
