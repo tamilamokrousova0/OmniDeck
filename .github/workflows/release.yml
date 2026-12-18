@@ -121,7 +121,9 @@ jobs:
         run: |
           curl -fsSL -o whisper-bin.zip https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.1/whisper-bin-x64.zip
           mkdir -p build/whisper/win
-          unzip -j -o whisper-bin.zip -d build/whisper/win
+          # unzip убран из образа windows-раннера (12.2026) — распаковываем 7z
+          # (e = без структуры папок, как unzip -j).
+          7z e -y -obuild/whisper/win whisper-bin.zip > /dev/null
           test -f build/whisper/win/whisper-cli.exe
           # Не только «файл на месте»: бинарь обязан СТАРТОВАТЬ (без нужных
           # DLL рядом он падает, и в приложении это выглядит как «модуль не
