@@ -4,7 +4,7 @@
   "description": "OmniDeck: multi-account WhatsApp / Telegram / Signal deck",
   "main": "src/main.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "npm run build:renderer && node --test test/ui.test.mjs",
     "build:renderer": "esbuild src/renderer/main.entry.js --bundle --outfile=src/renderer/dist/bundle.js --format=iife --target=chrome156 --sourcemap",
     "start": "npm run build:renderer && electron .",
     "dev": "npm run build:renderer && electron .",
@@ -18,13 +18,13 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "electron-updater": "^6.3.9",
+    "electron-updater": "^6.8.11",
     "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {
-    "electron": "45.8.0",
-    "electron-builder": "^26.8.1",
-    "esbuild": "^0.28.1"
+    "electron": "45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2"
   },
   "allowScripts": {
     "esbuild": true,
@@ -141,5 +141,13 @@
   "homepage": "https://github.com/tamilamokrousova0/OmniDeck",
   "bugs": {
     "url": "https://github.com/tamilamokrousova0/OmniDeck/issues"
+  },
+  "overrides": {
+    "electron-updater": {
+      "semver": "7.8.6"
+    },
+    "app-builder-lib": {
+      "semver": "7.8.6"
+    }
   }
 }
