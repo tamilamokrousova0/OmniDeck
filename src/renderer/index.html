@@ -102,6 +102,11 @@
             </button>
             </div>
           </div>
+          <div id="pin-feed" class="pin-feed is-empty" aria-label="Избранные и важные контакты с новыми сообщениями">
+            <div id="pin-feed-track" class="pin-feed-track"></div>
+            <button type="button" id="pin-feed-more" class="pin-feed-more hidden" aria-haspopup="true" aria-expanded="false"></button>
+            <div id="pin-feed-pop" class="pin-feed-pop hidden" role="menu"></div>
+          </div>
           <div id="weather-widget" class="weather-widget">
             <div id="weather-toggle" class="weather-toggle weather-display" title="Погода">
               <span id="weather-icon" class="weather-icon">🌙</span>
@@ -139,22 +144,6 @@
             </button>
           </div>
         </header>
-        <div id="pin-feed" class="pin-feed hidden" aria-label="Избранные и важные контакты с новыми сообщениями">
-          <div class="pin-feed-head">
-            <span class="pin-feed-title">Сейчас важно</span>
-            <span class="pin-feed-legend">
-              <span class="pin-feed-lg pin-feed-lg-imp" title="Важные">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4M6 4h11l-2 3.5L17 11H6"/></svg>
-              </span>
-              <span class="pin-feed-lg pin-feed-lg-fav" title="Избранные">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8 6.8 19.5l1-5.8-4.2-4.1 5.8-.8z"/></svg>
-              </span>
-            </span>
-          </div>
-          <div id="pin-feed-track" class="pin-feed-track"></div>
-          <button type="button" id="pin-feed-more" class="pin-feed-more hidden" aria-haspopup="true" aria-expanded="false"></button>
-          <div id="pin-feed-pop" class="pin-feed-pop hidden" role="menu"></div>
-        </div>
         <section id="webviews" class="webviews">
           <div id="hub-screen" class="hub-screen hidden" aria-hidden="true">
             <div id="hub-overlay" class="hub-overlay">

@@ -1,16 +1,14 @@
-/* Priority feed — a single full-width row under the toolbar that surfaces
-   favorite (gold ☆) and important (blue ⚑) contacts which currently have new
-   messages, sorted by urgency: important-unread first, then favorite-unread,
-   each group by descending unread count. Contacts without new messages (quiet)
-   are tucked into a right-clamped "+N тихих" popover so the row stays compact.
+/* Priority feed — favorite (gold ☆) and important (blue ⚑) contacts which
+   currently have new messages, sorted by urgency: important first, then
+   favorite, each group by descending unread count. Lives in the free middle of
+   the toolbar: a row of its own would resize the webview every time it appears
+   and make the chat jump. Chips that don't fit, and contacts without new
+   messages (quiet), go into the popover behind the "more" button.
 
    The unread scan, optimistic badge reset on open, and jump-to-chat all live in
    favorites.js / important.js; this module owns only the markup. It reads data
    through their listUnread()/listQuiet() getters and routes clicks back through
-   their jump(). The row lives in its own grid track, so it can never push the
-   toolbar or the WhatsApp chat field off-screen — and there is no dropdown
-   anchored to a toolbar pill, which removes the old off-screen-panel class of
-   bugs entirely. */
+   their jump(). */
 import { collectUnreadChatsScript } from './webview-scripts/collect-unread-chats.js';
 import { state } from './core/state.js';
 
@@ -21,6 +19,8 @@ import { state } from './core/state.js';
 
   let _popBound = false;
   let _popOpen = false;
+  let _unread = [];
+  let _quiet = [];
 
   const feedEl = () => document.getElementById('pin-feed');
   const trackEl = () => document.getElementById('pin-feed-track');
@@ -117,10 +117,18 @@ import { state } from './core/state.js';
       e.stopPropagation();
       if (_popOpen) closePop(); else openPop();
     });
+    new ResizeObserver(() => { if (_unread.length) fit(); }).observe(feedEl());
     document.addEventListener('click', (e) => {
       const f = feedEl();
       if (_popOpen && f && !f.contains(e.target)) closePop();
     });
+  }
+
+  function buildCount(item) {
+    const cnt = document.createElement('span');
+    cnt.className = 'pin-chip-cnt';
+    cnt.textContent = fmtCount(item.count);
+    return cnt;
   }
 
   function buildChip(item) {
@@ -143,11 +151,7 @@ import { state } from './core/state.js';
     sub.textContent = item.accountName || '—';
     txt.append(who, sub);
 
-    const cnt = document.createElement('span');
-    cnt.className = 'pin-chip-cnt';
-    cnt.textContent = fmtCount(item.count);
-
-    chip.append(ic, txt, cnt);
+    chip.append(ic, txt, buildCount(item));
     chip.addEventListener('click', () => { closePop(); jump(item); });
     return chip;
   }
@@ -173,6 +177,7 @@ import { state } from './core/state.js';
     txt.append(who, sub);
 
     row.append(ic, txt);
+    if (item.count > 0) row.append(buildCount(item));
     row.addEventListener('click', () => { closePop(); jump(item); });
     return row;
   }
@@ -200,46 +205,45 @@ import { state } from './core/state.js';
     // lives in notifications.js; an empty list clears its baselines).
     window.WaDeckNotifications?.observe?.(unread);
 
-    // The row exists only while something is actually new — otherwise it
-    // collapses (its grid track shrinks to 0), keeping the UI uncluttered.
-    if (!unread.length) {
-      // не .hidden: глобальный display:none!important убивал transition высоты
-      feed.classList.remove('hidden');
-      feed.classList.add('is-collapsed');
-      closePop();
-      track.innerHTML = '';
-      if (pop) pop.innerHTML = '';
-      if (more) more.classList.add('hidden');
-      return;
+    _unread = unread;
+    _quiet = unread.length ? collectQuiet() : [];
+    feed.classList.toggle('is-empty', !unread.length);
+    track.replaceChildren(...unread.map(buildChip));
+    if (unread.length) { fit(); return; }
+    closePop();
+    pop?.replaceChildren();
+    more?.classList.add('hidden');
+  }
+
+  function setMore(hidden) {
+    const more = moreEl();
+    more.classList.toggle('hidden', !hidden && !_quiet.length);
+    more.textContent = hidden ? `ещё ${hidden}` : `+${_quiet.length} тихих`;
+  }
+
+  /* Скрываем чипы с конца (наименее срочные), пока остальные не поместятся. */
+  function fit() {
+    const track = trackEl();
+    const chips = [...track.children];
+    chips.forEach((c) => c.classList.remove('hidden'));
+    let shown = chips.length;
+    setMore(0);
+    while (shown > 0 && track.scrollWidth > track.clientWidth) {
+      shown -= 1;
+      chips[shown].classList.add('hidden');
+      setMore(chips.length - shown);
     }
-
-    feed.classList.remove('hidden', 'is-collapsed');
-
-    track.innerHTML = '';
-    const frag = document.createDocumentFragment();
-    for (const item of unread) frag.appendChild(buildChip(item));
-    track.appendChild(frag);
-
-    // Quiet (no new messages) favorites/important → "+N тихих" popover.
-    const quiet = collectQuiet();
-    if (more && pop) {
-      if (quiet.length) {
-        more.classList.remove('hidden');
-        more.textContent = `+${quiet.length} тихих`;
-        pop.innerHTML = '';
-        const cap = document.createElement('div');
-        cap.className = 'pin-feed-pop-cap';
-        cap.textContent = 'Без новых сообщений';
-        pop.appendChild(cap);
-        const pfrag = document.createDocumentFragment();
-        for (const item of quiet) pfrag.appendChild(buildPopRow(item));
-        pop.appendChild(pfrag);
-      } else {
-        more.classList.add('hidden');
-        pop.innerHTML = '';
-        closePop();
-      }
-    }
+    const sections = [
+      ['Новые сообщения', _unread.slice(shown)],
+      ['Без новых сообщений', _quiet],
+    ].filter(([, items]) => items.length);
+    popEl().replaceChildren(...sections.flatMap(([title, items]) => {
+      const cap = document.createElement('div');
+      cap.className = 'pin-feed-pop-cap';
+      cap.textContent = title;
+      return [cap, ...items.map(buildPopRow)];
+    }));
+    if (!sections.length) closePop();
   }
 
   export const WaDeckPinFeed = { render, scanAccountUnread };

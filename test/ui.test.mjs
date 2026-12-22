@@ -258,6 +258,45 @@ test('поиск, справка и поповер «+» закрываются 
   assert.equal(await visible('#add-account-popover'), false);
 });
 
+test('лента избранных и важных не сдвигает чат', async () => {
+  const main1 = (code) => main.evaluate(`(() => { const w = process.mainModule.require('electron').BrowserWindow.getAllWindows()[0]; ${code} })()`);
+  const feed = (imp, fav, quiet) => ev(`(() => {
+    const make = (n, category, count) => Array.from({ length: n }, (_, i) => ({ accountId: 'wa_1', name: 'Очень длинное имя контакта ' + category + i, accountName: 'WP_1', category, count }));
+    const [f, i] = [window.WaDeckFavoritesModule, window.WaDeckImportantModule];
+    window.__feed ||= [f.listUnread, f.listQuiet, i.listUnread, i.listQuiet];
+    f.listUnread = () => make(${fav}, 'fav', 3); f.listQuiet = () => make(${quiet}, 'fav', 0);
+    i.listUnread = () => make(${imp}, 'imp', 120); i.listQuiet = () => [];
+    window.WaDeckPinFeed.render();
+  })()`);
+  const rect = (s) => ev(`JSON.stringify(${q(s)}.getBoundingClientRect())`);
+  const chips = () => ev(`[...document.querySelectorAll('.pin-chip')].filter((e) => !e.classList.contains('hidden')).length`);
+  const anchors = ['#webviews', '#weather-widget', '#toggle-panel'];
+  const old = await main1('return w.getSize();');
+  for (const width of [1220, 1700]) {
+    await main1(`w.setSize(${width}, 800);`);
+    await until(() => ev(`Math.abs(innerWidth - ${width}) < 20`), `ширина ${width}`);
+    await feed(0, 0, 2);
+    assert.equal(await ev(`getComputedStyle(${q('#pin-feed')}).visibility`), 'hidden');
+    const empty = await Promise.all(anchors.map(rect));
+    for (const [imp, fav, quiet] of [[1, 0, 0], [1, 1, 2], [6, 6, 3]]) {
+      await feed(imp, fav, quiet);
+      await sleep(100);
+      assert.deepEqual(await Promise.all(anchors.map(rect)), empty, `сдвиг при ${width}px, ${imp}+${fav}`);
+      const shown = await chips();
+      assert.ok(shown >= 1, `ни одного чипа при ${width}px`);
+      assert.ok(await ev(`(() => { const t = ${q('#pin-feed-track')}; return t.scrollWidth <= t.clientWidth && ${q('#pin-feed-more')}.getBoundingClientRect().right <= ${q('#weather-widget')}.getBoundingClientRect().left; })()`), 'лента не помещается');
+      const rows = await ev(`document.querySelectorAll('.pin-pop-row').length`);
+      assert.equal(shown + rows, imp + fav + quiet, 'контакт потерялся');
+    }
+    await click('#pin-feed-more');
+    assert.equal(await visible('#pin-feed-pop'), true);
+    await click('#pin-feed-more');
+  }
+  await ev(`(() => { const [f, i] = [window.WaDeckFavoritesModule, window.WaDeckImportantModule];
+    [f.listUnread, f.listQuiet, i.listUnread, i.listQuiet] = window.__feed; window.WaDeckPinFeed.render(); })()`);
+  await main1(`w.setSize(${old[0]}, ${old[1]});`);
+});
+
 test('за прогон не было необработанных исключений', () => {
   assert.deepEqual(pageErrors, []);
 });

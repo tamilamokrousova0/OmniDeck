@@ -389,8 +389,7 @@ html[data-theme='light'] .sidebar-resize-handle.active {
 .workspace {
   min-width: 0;
   display: grid;
-  /* toolbar · priority feed (auto → 0 when empty) · content */
-  grid-template-rows: 40px auto 1fr;
+  grid-template-rows: 40px 1fr;
 }
 
 .toolbar {
@@ -402,11 +401,11 @@ html[data-theme='light'] .sidebar-resize-handle.active {
   /* Keep the toolbar bounded to its grid cell. We deliberately do NOT set
      overflow:hidden here — toolbar buttons (schedule/weather) drop popovers
      below the 40px row and clipping would cut them off. Overflow is contained
-     one level down, in .toolbar-pins, which holds the chip strips. */
+     one level down, in .pin-feed-track. */
   min-width: 0;
 }
 
-/* Fixed toolbar zones keep their size; only .toolbar-pins (the chip strips)
+/* Fixed toolbar zones keep their size; only .pin-feed (priority chips)
    flexes to the leftover space and scrolls internally. */
 .toolbar-left,
 .weather-widget,
@@ -855,12 +854,6 @@ html[data-theme='light'] .account-type-tg {
 }
 
 .webviews {
-  /* Pinned to the 1fr grid track explicitly. Without this, when the priority
-     feed (.pin-feed, grid-row 2) is display:none — i.e. nothing unread, the
-     common case — auto-placement would slide .webviews up into the `auto`
-     track, collapsing its height to 0 (its webview children are
-     position:absolute and contribute no height) → black screen. */
-  grid-row: 3;
   position: relative;
   min-width: 0;
   min-height: 0;
@@ -5048,68 +5041,31 @@ html[data-theme='light'] {
 .crm-imp-toggle.is-imp { color: var(--imp); }
 
 /* ============================================================
-   PRIORITY FEED — single full-width row under the toolbar listing
-   favorite/important contacts with new messages, sorted by urgency.
-   Lives in its own .workspace grid track, so it never pushes the
-   toolbar or the WhatsApp chat field off-screen. Collapses to 0 when
-   nothing is unread (the .hidden display:none shrinks the auto track).
+   PRIORITY FEED — избранные и важные с новыми сообщениями, в свободной
+   середине тулбара. Своей строки у ленты нет намеренно: её появление
+   меняло высоту webview, и чат прыгал вниз и обратно.
    ============================================================ */
 .pin-feed {
-  grid-row: 2;            /* keep .webviews anchored to row 3 (the 1fr track) */
+  flex: 1 1 0;
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 12px;
-  border-bottom: 1px solid var(--stroke-soft);
-  /* Токены вместо хардкод-градиента: в светлой теме полоса была тёмной */
-  background: var(--bg-1);
+  gap: 6px;
   min-width: 0;
-  /* Плавное появление/сворачивание высоты вместо резкого display-скачка —
-     чат под ним не дёргается на 44px. */
-  transition: height 0.2s ease, opacity 0.2s ease, border-bottom-width 0.2s ease;
+  margin: 0 8px;
 }
-/* overflow:hidden только в свёрнутом состоянии — иначе клипнулся бы поповер
-   «+N тихих» (position:absolute, top:100%). */
-.pin-feed.is-collapsed {
-  height: 0;
-  opacity: 0;
-  border-bottom-width: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
+.pin-feed.is-empty { visibility: hidden; }
 
-.pin-feed-head {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-2, var(--text-3));
-  user-select: none;
-}
-.pin-feed-legend { display: inline-flex; align-items: center; gap: 5px; }
-.pin-feed-lg { display: inline-flex; }
-.pin-feed-lg svg { width: 12px; height: 12px; display: block; }
-.pin-feed-lg-fav { color: var(--fav); }
-.pin-feed-lg-imp { color: var(--imp); }
-
-/* Horizontally scrollable lane with edge fade; scrollbar hidden. */
+/* Что не поместилось, pin-feed.js убирает в поповер. Отступы — под тень чипов. */
 .pin-feed-track {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 7px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 0 2px;
-  -webkit-mask: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
-  mask: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+  gap: 6px;
+  overflow: hidden;
+  padding: 3px 2px;
 }
-.pin-feed-track::-webkit-scrollbar { display: none; }
 
 .pin-chip {
   flex: 0 0 auto;
@@ -5136,7 +5092,7 @@ html[data-theme='light'] {
 .pin-chip-ic svg { width: 12px; height: 12px; display: block; }
 .pin-chip-fav .pin-chip-ic { color: var(--fav); }
 .pin-chip-imp .pin-chip-ic { color: var(--imp); }
-.pin-chip-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
+.pin-chip-txt { text-align: left; display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
 .pin-chip-who {
   font-size: 12px; font-weight: 600; max-width: 150px;
   overflow: hidden; text-overflow: ellipsis;
@@ -5173,15 +5129,13 @@ html[data-theme='light'] {
 .pin-feed-more:hover { border-color: var(--text-3, var(--text-3)); color: var(--text-strong, var(--bg-2)); }
 .pin-feed-more.hidden { display: none; }
 
-/* "+N тихих" popover — anchored to the RIGHT edge and clamped to the
-   viewport so it can never run off-screen (the bug the old left:0 dropdown had). */
+/* Поповер прижат к правому краю ленты: слева от него всегда есть место. */
 .pin-feed-pop {
   position: absolute;
   z-index: 60;
   top: calc(100% + 4px);
-  right: 12px;
+  right: 0;
   width: 252px;
-  max-width: calc(100vw - 24px);
   max-height: 320px;
   overflow-y: auto;
   padding: 6px;
@@ -5209,6 +5163,7 @@ html[data-theme='light'] {
   text-align: left;
 }
 .pin-pop-row:hover { background: var(--bg-2, var(--bg-1)); }
+.pin-pop-row .pin-chip-cnt { margin-left: auto; }
 .pin-pop-ic { flex: 0 0 auto; display: inline-flex; }
 .pin-pop-ic svg { width: 14px; height: 14px; display: block; }
 .pin-pop-row-fav .pin-pop-ic { color: var(--fav); }

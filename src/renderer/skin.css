@@ -741,11 +741,6 @@ html .gs-row.active,
 html .gs-row.is-active {
   background: var(--bg-2);
 }
-html .pin-feed,
-html[data-theme='light'] .pin-feed {
-  background: var(--bg-0);
-  border: 0;
-}
 html kbd,
 html .help-hotkeys kbd {
   border-radius: var(--radius-sm);
@@ -1102,10 +1097,6 @@ html[data-theme='light'] .pin-feed-track > * {
   border: 0;
   background: var(--bg-1);
   box-shadow: var(--shadow-card);
-}
-html .pin-feed-head,
-html .pin-feed-legend {
-  color: var(--text-3);
 }
 
 /* Полосы прокрутки */
