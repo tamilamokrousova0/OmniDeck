@@ -609,8 +609,14 @@ html[data-theme='light'] .btn-toolbar-icon.is-active {
   flex-shrink: 0;
 }
 
-.active-account-display.is-empty::before {
-  background: var(--signal-warn);
+.active-account-display[data-kind='off']::before,
+.active-account-display[data-kind='loading']::before { background: var(--text-4); }
+.active-account-display[data-kind='login']::before { background: var(--warn); }
+.active-account-display[data-kind='frozen']::before { background: var(--accent-blue); }
+.active-account-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .weather-widget {
@@ -2104,8 +2110,8 @@ html[data-theme='light'] .color-swatch {
   border-radius: var(--radius-lg);
   padding: 8px;
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 5px;
+  grid-template-columns: repeat(10, 22px);
+  gap: 3px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.03) inset;
   z-index: 70;
   width: 280px;
@@ -4698,8 +4704,8 @@ html[data-theme='light'] .tmpl-edit-close:hover {
   flex: 0 0 26px;
   width: 26px; height: 26px;
   border-radius: var(--radius-sm);
-  background: color-mix(in oklab, var(--tmpl-lang-color, var(--accent)) 18%, transparent);
-  color: var(--tmpl-lang-color, var(--accent));
+  background: var(--bg-2);
+  color: var(--text-3);
   font-family: inherit;
   font-variant-numeric: tabular-nums;
   font-size: 11px;
@@ -4713,14 +4719,6 @@ html[data-theme='light'] .tmpl-edit-close:hover {
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-.tmpl-lib-lang {
-  font-family: inherit;
-  font-variant-numeric: tabular-nums;
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--text-4);
-  letter-spacing: 0.05em;
 }
 .tmpl-lib-title {
   font-size: 12px;
@@ -4790,7 +4788,6 @@ html[data-theme='light'] .tmpl-lib-title { color: var(--text-strong); }
 html[data-theme='light'] .tmpl-lib-preview { color: var(--text-2); }
 html[data-theme='light'] .tmpl-lib-section-label,
 html[data-theme='light'] .tmpl-lib-head { color: var(--text-3); }
-html[data-theme='light'] .tmpl-lib-lang { color: var(--text-3); }
 
 /* ── CRM drawer — right-edge, no backdrop dim, pass-through pointer ──── */
 #crm-modal {

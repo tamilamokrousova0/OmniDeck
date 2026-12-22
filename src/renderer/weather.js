@@ -109,6 +109,17 @@
     return coords;
   }
 
+  /* false — только когда сервис ответил «такого города нет». Нет сети или
+     таймаут не повод отвергать введённое. */
+  async function isKnownCity(city) {
+    try {
+      await resolveWeatherCoords(city);
+      return true;
+    } catch (error) {
+      return !String(error?.message || '').includes('city_not_found');
+    }
+  }
+
   // Generation token: the 10-min interval and a manual city save can race —
   // a late response from the OLD request must not overwrite the NEW one.
   let _weatherGen = 0;
@@ -175,6 +186,7 @@
     normalizeWeatherCity,
     renderWeatherSummary,
     refreshWeather,
+    isKnownCity,
     startWeatherRefreshLoop,
   };
   window.WaDeckWeatherModule = WaDeckWeatherModule;

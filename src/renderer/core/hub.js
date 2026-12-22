@@ -2,6 +2,7 @@
    the toolbar clock tooltip. Extracted verbatim from renderer.js. */
 import { state, els } from './state.js';
 import { brandIconSvg } from './brand-icons.js';
+import { makeKeyboardButton } from './helpers.js';
 import { setActiveAccount, addAccount, accountStatusInfo, accountTypeLabel, accountShortLabel } from './accounts.js';
 
 function setHubVisibility(visible) {
@@ -204,7 +205,11 @@ function updateHubGreeting() {
    непрочитанных в режимах all/fav/imp (unread-feed.js владеет state.hubTab). */
 function updateHubFilters() {
   const tab = state.hubTab || 'accounts';
-  const setA = (id, on) => document.getElementById(id)?.classList.toggle('active', on);
+  const setA = (id, on) => {
+    const el = document.getElementById(id);
+    el?.classList.toggle('active', on);
+    el?.setAttribute('aria-selected', on ? 'true' : 'false');
+  };
   setA('hub-tab-accounts', tab === 'accounts');
   setA('hub-tab-unread', tab === 'all');
   setA('hub-tab-favorites', tab === 'fav');
@@ -252,6 +257,7 @@ async function updateHubDashboard() {
     // Заморозка — на самой карточке: в лайте строка компактная и показывает
     // её снежинкой у имени, без тега в третьем ряду.
     if (account.frozen) card.classList.add('is-frozen');
+    makeKeyboardButton(card);
     card.addEventListener('click', () => setActiveAccount(account.id));
 
     const bar = document.createElement('span');

@@ -256,7 +256,35 @@ function setToolbarLabel(btn, text) {
   btn.removeAttribute('title');
 }
 
+/* div с кликом → кнопка для клавиатуры и скринридера: Tab, Enter, пробел. */
+function makeKeyboardButton(el, label) {
+  if (!el) return;
+  el.setAttribute('role', 'button');
+  el.tabIndex = 0;
+  if (label) el.setAttribute('aria-label', label);
+  el.addEventListener('keydown', (e) => {
+    if (e.target !== el || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    if (!e.repeat) el.click();
+  });
+}
+
+/* Текст для пользователя вместо кода ошибки вставки. Подсказки идут без
+   префикса: setStatus узнаёт их по первому слову и показывает тостом. */
+function templateInsertErrorText(code) {
+  const map = {
+    text_required: 'Шаблон пустой',
+    no_active_account: 'Выберите аккаунт',
+    account_frozen: 'Аккаунт заморожен',
+    no_active_chat: 'Откройте нужный чат',
+    composer_not_found: 'Откройте нужный чат',
+  };
+  return map[code] || 'Не удалось вставить шаблон';
+}
+
 export {
+  makeKeyboardButton,
+  templateInsertErrorText,
   setToolbarLabel,
   platformPasteModifier,
   bindPasswordToggle,

@@ -125,7 +125,10 @@ const APP_TITLE = 'OmniDeck';
 // историческому имени: смена app.name иначе увела бы userData в
 // ~/Library/Application Support/OmniDeck, и все сессии/стор «пропали» бы.
 // Переезд каталога — только осознанной миграцией, не побочкой ренейма.
-app.setPath('userData', path.join(app.getPath('appData'), 'wa-deck'));
+// Автотесты и ручная проверка из исходников — на отдельном профиле, чтобы не
+// трогать рабочие сессии. В собранном приложении переменная не действует.
+const DEV_PROFILE_DIR = app.isPackaged ? '' : String(process.env.OMNIDECK_PROFILE_DIR || '').trim();
+app.setPath('userData', DEV_PROFILE_DIR || path.join(app.getPath('appData'), 'wa-deck'));
 const FALLBACK_CHROME_VERSION = '146.0.7680.188';
 const APP_ICON_PNG_PATH = path.join(__dirname, '..', 'assets', 'icon', 'omnideck-icon-512.png');
 const RELEASES_LATEST_URL = 'https://github.com/tamilamokrousova0/OmniDeck/releases/latest';
@@ -348,6 +351,7 @@ function legacyUserDataCandidates(currentUserData) {
 }
 
 function migrateLegacyStoreIfNeeded() {
+  if (DEV_PROFILE_DIR) return; // тестовый профиль обязан быть пустым
   if (fsSync.existsSync(state.paths.storePath)) {
     return;
   }

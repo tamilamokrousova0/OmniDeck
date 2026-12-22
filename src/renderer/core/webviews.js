@@ -779,6 +779,8 @@ function runHibernationTick(minutes) {
         state.webviews.delete(accountId);
         state._hibernated.add(accountId);
         markAccountHibernated(accountId, true);
+        updateAccountCardStatus(accountId);
+        updateHubDashboard();
       } catch (err) {
         console.warn('[hibernate] failed for', accountId, err?.message || err);
       }

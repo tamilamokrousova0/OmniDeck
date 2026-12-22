@@ -17,12 +17,21 @@ import { cleanupWebview, ensureWebview, refreshWebviewVisibility, probeLoginStat
 import { updateHubDashboard } from './hub.js';
 import { WaDeckUnreadModule } from '../unread.js';
 
-function openAccountMenu(accountId) {
+/* keepDraft — перерисовать открытое окно (закрепили, заморозили, сбросили
+   иконку), не теряя введённые, но ещё не сохранённые имя, цвет и иконку. */
+function openAccountMenu(accountId, { keepDraft = false } = {}) {
   const account = accountById(accountId);
   if (!account) return;
+  const draft = keepDraft && state.accountMenuAccountId === account.id ? {
+    name: els.accountMenuName.value,
+    color: state.accountMenuDraftColor,
+    iconPath: state.accountMenuDraftIconPath,
+    iconUrl: state.accountMenuDraftIconUrl,
+  } : null;
 
   state.accountMenuAccountId = account.id;
   state.accountMenuDraftIconPath = String(account.iconPath || '').trim();
+  state.accountMenuDraftIconUrl = '';
   els.accountMenuTitle.textContent = account.name;
   els.accountMenuName.value = account.name;
 
@@ -131,6 +140,21 @@ function openAccountMenu(accountId) {
     }
   }
 
+  if (draft) {
+    els.accountMenuName.value = draft.name;
+    if (draft.color) {
+      state.accountMenuDraftColor = draft.color;
+      if (swatch) swatch.style.background = draft.color;
+      if (els.accountMenuChip) els.accountMenuChip.style.background = draft.color;
+      for (const dot of colorPopover?.children || []) dot.classList.toggle('active', dot.title === draft.color);
+    }
+    // Иконка — только если выбрана новая: сохранённую уже показали выше
+    if (draft.iconUrl) {
+      state.accountMenuDraftIconPath = draft.iconPath;
+      showIconPreview(draft.iconUrl, account.name);
+    }
+  }
+
   // Заморозка доступна обоим типам аккаунтов
   if (els.accountMenuFreeze) {
     els.accountMenuFreeze.style.display = '';
@@ -140,6 +164,17 @@ function openAccountMenu(accountId) {
   els.accountMenuModal.setAttribute('role', 'dialog');
   els.accountMenuModal.setAttribute('aria-modal', 'true');
   setTimeout(() => els.accountMenuName?.focus(), 50);
+}
+
+function showIconPreview(url, name) {
+  state.accountMenuDraftIconUrl = url;
+  if (els.accountMenuChip) {
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = name;
+    els.accountMenuChip.replaceChildren(img);
+  }
+  els.accountMenuResetIcon?.classList.remove('hidden');
 }
 
 function closeAccountMenu() {
@@ -207,6 +242,7 @@ async function saveAccountFromMenu() {
   }
 
   renderAccounts();
+  updateHubDashboard();
   setStatus(changed ? `Сохранено: ${currentAccount.name || nextName}` : 'Изменений нет');
   closeAccountMenu();
 }
@@ -216,11 +252,18 @@ async function resetAccountFromMenu() {
   const account = accountById(accountId);
   if (!account) return;
 
-  const fallbackOrder = state.accounts.findIndex((row) => row.id === accountId) + 1;
   // Префикс по типу: раньше Telegram и Signal сбрасывались в «WP_N» и лезли
   // в нумерацию WhatsApp
   const prefix = account.type === 'telegram' ? 'TG' : (account.type === 'signal' ? 'SG' : 'WP');
-  const defaultName = `${prefix}_${Number(account.order || fallbackOrder || 1)}`;
+  // Первый свободный номер СВОЕГО типа: order общий для всех мессенджеров,
+  // и единственный TG_1 после сброса становился TG_6
+  const taken = new Set(state.accounts.filter((row) => row.id !== accountId)
+    .map((row) => String(row.name || '').trim().toUpperCase()));
+  let index = 1;
+  while (taken.has(`${prefix}_${index}`)) index += 1;
+  const defaultName = /^(?:WP|TG|SG)_\d+$/i.test(account.name) && account.name.toUpperCase().startsWith(`${prefix}_`)
+    ? account.name
+    : `${prefix}_${index}`;
 
   const iconResponse = await window.waDeck.setAccountIcon({ accountId, iconPath: '' });
   if (!iconResponse?.ok || !iconResponse.account) {
@@ -243,6 +286,7 @@ async function resetAccountFromMenu() {
   }
 
   renderAccounts();
+  updateHubDashboard();
   setStatus(`Сброшено: ${defaultName}`);
   closeAccountMenu();
 }
@@ -258,16 +302,7 @@ async function changeAccountIconFromMenu() {
 
   // Immediate preview in the chip — doesn't persist until Save, but gives
   // the user visual confirmation that the pick worked.
-  if (els.accountMenuChip && picked.url) {
-    els.accountMenuChip.innerHTML = '';
-    const img = document.createElement('img');
-    img.src = picked.url;
-    img.alt = account.name;
-    els.accountMenuChip.appendChild(img);
-  }
-  if (els.accountMenuResetIcon) {
-    els.accountMenuResetIcon.classList.remove('hidden');
-  }
+  if (picked.url) showIconPreview(picked.url, account.name);
   if (els.accountMenuIcon) {
     els.accountMenuIcon.style.borderColor = 'var(--lime)';
   }
@@ -286,10 +321,12 @@ async function resetAccountIconFromMenu() {
   }
   patchLocalAccount(iconResponse.account);
   state.accountMenuDraftIconPath = '';
+  state.accountMenuDraftIconUrl = '';
   renderAccounts();
+  updateHubDashboard();
   setStatus(`Иконка сброшена: ${account.name}`);
   // Re-open to reflect changes
-  openAccountMenu(accountId);
+  openAccountMenu(accountId, { keepDraft: true });
 }
 
 async function setAccountFrozenState(accountId, nextFrozen, options = {}) {
@@ -325,8 +362,9 @@ async function setAccountFrozenState(accountId, nextFrozen, options = {}) {
   updateFreezeButtonState();
   updateToolbarState();
   updateActiveAccountDisplay();
+  updateHubDashboard();
   if (options.reopenMenu) {
-    openAccountMenu(accountId);
+    openAccountMenu(accountId, { keepDraft: true });
   }
   return { ok: true, account: response.account };
 }
@@ -359,7 +397,7 @@ async function setAccountPinnedState(accountId, nextPinned, options = {}) {
       : `${response.account.name} откреплён`,
   );
   if (options.reopenMenu) {
-    openAccountMenu(accountId);
+    openAccountMenu(accountId, { keepDraft: true });
   }
   return { ok: true, account: response.account };
 }

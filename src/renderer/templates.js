@@ -1,3 +1,5 @@
+import { templateInsertErrorText } from './core/helpers.js';
+
   function normalizeText(value) {
     return String(value || '').replace(/\r/g, '');
   }
@@ -179,7 +181,7 @@
 
       const result = await insertTextToActiveChat(text);
       if (!result?.ok) {
-        setStatus(`Шаблон: не удалось вставить в чат (${result?.error || 'insert_failed'})`);
+        setStatus(templateInsertErrorText(result?.error));
         return;
       }
       setStatus('Шаблон вставлен в активный чат');

@@ -2,7 +2,7 @@
    drag reorder, context menus and refresh actions.
    Extracted verbatim from renderer.js. */
 import { state, els } from './state.js';
-import { setStatus, showConfirm, setToolbarLabel } from './helpers.js';
+import { setStatus, showConfirm, setToolbarLabel, makeKeyboardButton } from './helpers.js';
 import {
   ensureWebview,
   cleanupWebview,
@@ -30,14 +30,19 @@ function activeAccount() {
 function updateActiveAccountDisplay() {
   if (!els.activeAccountDisplay) return;
   const account = activeAccount();
+  // Текст в отдельном span: у inline-flex многоточие на голом тексте не работает
+  const label = document.createElement('span');
+  label.className = 'active-account-name';
+  els.activeAccountDisplay.replaceChildren(label);
+  els.activeAccountDisplay.dataset.kind = account ? accountStatusInfo(account).kind : 'off';
   if (!account) {
-    els.activeAccountDisplay.textContent = 'Нет активного аккаунта';
+    label.textContent = 'Нет активного аккаунта';
     els.activeAccountDisplay.title = 'Нет активного аккаунта';
     els.activeAccountDisplay.classList.add('is-empty');
     return;
   }
   const suffix = account.frozen ? ' • заморожен' : '';
-  els.activeAccountDisplay.textContent = `${account.name}${suffix}`;
+  label.textContent = `${account.name}${suffix}`;
   els.activeAccountDisplay.title = account.name;
   els.activeAccountDisplay.classList.remove('is-empty');
 }
@@ -51,8 +56,8 @@ function updateToolbarState() {
   if (els.refreshActive) els.refreshActive.disabled = !(state.accounts && state.accounts.length);
   // Заморозка работает для обоих типов (механика — снос webview, типонезависима)
   if (els.freezeActive) { els.freezeActive.disabled = !hasActive; els.freezeActive.style.display = ''; }
-  if (els.openCrmModal) { els.openCrmModal.disabled = !isWa; els.openCrmModal.style.display = isWa || !hasActive ? '' : 'none'; }
-  if (els.sendVoiceMsg) { els.sendVoiceMsg.disabled = !isWa; els.sendVoiceMsg.style.display = isWa || !hasActive ? '' : 'none'; }
+  if (els.openCrmModal) { els.openCrmModal.disabled = !isWa || account.frozen; els.openCrmModal.style.display = isWa || !hasActive ? '' : 'none'; }
+  if (els.sendVoiceMsg) { els.sendVoiceMsg.disabled = !isWa || account.frozen; els.sendVoiceMsg.style.display = isWa || !hasActive ? '' : 'none'; }
   // Масштаб относится к странице мессенджера: в хабе и у Signal менять нечего.
   const canZoom = hasActive && account.type !== 'signal';
   for (const btn of [els.zoomOut, els.zoomValue, els.zoomIn]) {
@@ -140,12 +145,27 @@ function updateAccountActiveHighlight() {
 function accountStatusInfo(account) {
   if (!account) return { kind: 'off', text: 'Не подключён' };
   if (account.frozen) return { kind: 'frozen', text: 'Заморожен' };
-  if (account.type === 'signal') return { kind: 'ok', text: 'Приём через signal-cli' };
+  if (account.type === 'signal') return signalStatusInfo(account);
   const wv = state.webviews.get(account.id);
+  if (!wv && state._hibernated?.has(account.id)) return { kind: 'off', text: 'Спит, проснётся по клику' };
   if (!wv) return { kind: 'off', text: 'Не подключён' };
   if (wv.dataset?.waReady !== '1') return { kind: 'loading', text: 'Загрузка…' };
   if (wv.dataset?.needsLogin === '1') return { kind: 'login', text: 'Не выполнен вход' };
   return { kind: 'ok', text: 'Подключён' };
+}
+
+/* Состояние Signal — от демона signal-cli, а не «всегда подключён»: аккаунт
+   без привязанного номера раньше светился зелёным. */
+function signalStatusInfo(account) {
+  const status = window.WaDeckSignalPanel?.getStatus?.(account.id) || '';
+  if (status === 'linking') return { kind: 'loading', text: 'Привязка…' };
+  if (status === 'installing') return { kind: 'loading', text: 'Установка signal-cli…' };
+  if (!account.signalNumber || status === 'unlinked') return { kind: 'login', text: 'Не привязан' };
+  if (status === 'running') return { kind: 'ok', text: 'Приём через signal-cli' };
+  if (status === 'no_cli') return { kind: 'login', text: 'Не установлен signal-cli' };
+  if (status === 'error') return { kind: 'login', text: 'Ошибка signal-cli' };
+  if (status === 'stopped') return { kind: 'off', text: 'Остановлен' };
+  return { kind: 'loading', text: 'Запуск…' };
 }
 
 function accountTypeLabel(account) {
@@ -201,6 +221,8 @@ function updateAccountCardStatus(accountId) {
   if (tooltip) {
     tooltip.textContent = accountTooltipText(account);
   }
+  card.setAttribute('aria-label', accountTooltipText(account));
+  if (accountId === state.activeAccountId) updateActiveAccountDisplay();
   card.classList.toggle('needs-login', accountStatusInfo(account).kind === 'login');
 }
 
@@ -214,6 +236,7 @@ function renderAccounts() {
     card.dataset.accountId = account.id;
     // tooltip вместо title (добавляется ниже)
     card.draggable = state.accounts.length > 1;
+    makeKeyboardButton(card, accountTooltipText(account));
     card.addEventListener('click', () => setActiveAccount(account.id));
     card.addEventListener('dragstart', (event) => {
       state.draggedAccountId = account.id;
@@ -350,8 +373,14 @@ function renderAccounts() {
     fragment.appendChild(card);
   }
 
+  // Перерисовка сносит карточки — возвращаем фокус тому, кто ходит с клавиатуры
+  const focusedId = document.activeElement?.closest?.('.account-item')?.dataset?.accountId;
   els.accountsList.innerHTML = '';
   els.accountsList.appendChild(fragment);
+  if (focusedId) {
+    Array.from(els.accountsList.children)
+      .find((node) => node.dataset?.accountId === focusedId)?.focus({ preventScroll: true });
+  }
   updateActiveAccountDisplay();
   updateSidebarScrollControls();
   // Repaint the favorites toolbar strip (account colors/names may have changed).

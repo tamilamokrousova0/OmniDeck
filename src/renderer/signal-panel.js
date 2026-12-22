@@ -20,6 +20,7 @@ import qrcode from 'qrcode-generator';
 let state = null;
 let setActiveAccount = null;
 
+let onStatusChange = null;
 const _statuses = new Map();
 const _statusErr = new Map(); // accountId → последняя ошибка signal-cli // accountId → status string
 let _linkUri = '';           // текущий URI линковки (одна за раз)
@@ -1503,12 +1504,14 @@ function handleEvent(payload) {
     // signal-аккаунта обрывал линковку на середине
     if (payload.status !== 'linking' && accountId === _linkAccountId) { _linkUri = ''; }
   }
+  if (kind === 'linked' || kind === 'link-uri' || kind === 'status') onStatusChange?.(accountId);
   if (accountId === _visibleAccountId) render();
 }
 
 function init(ctx) {
   state = ctx.state;
   setActiveAccount = ctx.setActiveAccount || null;
+  onStatusChange = ctx.onStatusChange || null;
 
   if (typeof window.waDeck?.onSignalEvent === 'function') {
     window.waDeck.onSignalEvent(handleEvent);
@@ -1526,7 +1529,10 @@ function init(ctx) {
   // Начальные статусы демонов (запущены main-ом до загрузки renderer)
   window.waDeck.signalGetStatus?.().then((res) => {
     if (!res?.ok) return;
-    for (const [id, st] of Object.entries(res.statuses || {})) _statuses.set(id, st);
+    for (const [id, st] of Object.entries(res.statuses || {})) {
+      _statuses.set(id, st);
+      onStatusChange?.(id);
+    }
     render();
   }).catch(() => {});
   // История из main (signal-messages.json) — лента переживает перезапуск деки
@@ -1596,5 +1602,5 @@ function insertText(text) {
   return { ok: true };
 }
 
-export const WaDeckSignalPanel = { init, setVisible, refresh: render, refreshAccount, insertText, getUnreadRows, openChat };
+export const WaDeckSignalPanel = { init, setVisible, refresh: render, refreshAccount, getStatus: (id) => _statuses.get(id) || '', insertText, getUnreadRows, openChat };
 window.WaDeckSignalPanel = WaDeckSignalPanel;

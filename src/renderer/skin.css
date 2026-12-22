@@ -542,6 +542,9 @@ html[data-theme='light'] .toggle-btn.is-active {
   color: var(--on-lime);
   border: 0;
 }
+html .toggle-btn.is-active .toggle-icon {
+  color: inherit;
+}
 html .toggle-btn.is-active:hover:not(:disabled) {
   background: var(--lime);
   color: var(--on-lime);
@@ -1202,3 +1205,24 @@ html .btn.settings-link:focus-visible {
   border-radius: var(--radius-sm);
 }
 
+/* Шестерёнка стоит у правого края: подсказка по центру кнопки обрезалась
+   окном, а при открытой панели закрывала её крестик. */
+html #toggle-panel[data-tooltip]::after {
+  left: auto;
+  right: 0;
+  transform: translate(0, -3px);
+}
+html #toggle-panel[data-tooltip]:hover::after,
+html #toggle-panel[data-tooltip]:focus-visible::after {
+  transform: none;
+}
+html #toggle-panel.is-active::after {
+  display: none;
+}
+
+/* Фокус с клавиатуры */
+html .hub-acct-card:focus-visible,
+html .hub-filter-chip:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}

@@ -6,12 +6,12 @@ import {
   showToast,
   runWithBusyButton,
   closeConfirm,
+  makeKeyboardButton,
 } from './helpers.js';
 import {
   addAccount,
   removeAccount,
   accountById,
-  setActiveAccount,
   scrollAccountsList,
   updateSidebarScrollControls,
   refreshActiveWebview,
@@ -54,7 +54,7 @@ import {
   getHibernateMinutes,
 } from './settings.js';
 import { playBrandClickAnimation, openHubMode } from './hub.js';
-import { handleEscapeUiReset } from './hotkeys.js';
+import './hotkeys.js';
 import { templateController } from './init.js';
 import { WaDeckWeatherModule } from '../weather.js';
 import { WaDeckAutoUpdateModule } from '../auto-update.js';
@@ -161,10 +161,21 @@ function bindActions() {
   });
 
   // Weather settings: auto-save on change (no explicit button).
+  let weatherSaveSeq = 0;
   const autoSaveWeather = async () => {
     const city = String(els.wsettingsCity?.value || '').trim();
     const unit = WaDeckWeatherModule.normalizeWeatherUnit(els.wsettingsUnit?.value);
-    const normCity = WaDeckWeatherModule.normalizeWeatherCity(city);
+    const seq = ++weatherSaveSeq;
+    let normCity = WaDeckWeatherModule.normalizeWeatherCity(city);
+    // Город, которого не знает сервис погоды, не сохраняем: остаётся прежний
+    if (normCity !== state.settings?.weatherCity) {
+      const known = await WaDeckWeatherModule.isKnownCity(normCity);
+      if (seq !== weatherSaveSeq) return; // пока проверяли, поле уже изменили
+      if (!known) {
+        setStatus(`Не удалось найти город «${normCity}»`);
+        normCity = state.settings?.weatherCity;
+      }
+    }
     // Skip no-op saves to avoid spamming IPC on every keystroke
     if (
       normCity === state.settings?.weatherCity &&
@@ -309,6 +320,7 @@ function bindActions() {
     openHubMode();
   });
   // Weather widget click → open the weather settings section directly.
+  makeKeyboardButton(els.weatherToggle, 'Погода');
   els.weatherToggle?.addEventListener('click', () => {
     if (state.panelHidden) openSettingsPanel();
     showSettingsSection('weather');
@@ -419,6 +431,11 @@ function bindActions() {
   // its pass-through backdrop).
   els.accountMenuModal?.addEventListener('click', (e) => {
     if (e.target === els.accountMenuModal) closeAccountMenu();
+  });
+  els.accountMenuName?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.isComposing || e.repeat) return;
+    e.preventDefault();
+    saveAccountFromMenu().catch(console.error);
   });
   els.accountMenuSave?.addEventListener('click', () => saveAccountFromMenu().catch(console.error));
   els.accountMenuReset?.addEventListener('click', () => resetAccountFromMenu().catch(console.error));

@@ -1,10 +1,10 @@
 /* Settings panel, theme/tiles, clocks settings and the
    templates library. Extracted verbatim from renderer.js. */
 import { state, els } from './state.js';
-import { setStatus, showConfirm } from './helpers.js';
+import { setStatus, showConfirm, templateInsertErrorText } from './helpers.js';
+import { updateHubClocks } from './hub.js';
 import { insertTextIntoActiveChat } from './webviews.js';
 import { WaDeckWeatherModule } from '../weather.js';
-import { WaDeckCrmModule } from '../crm.js';
 
 function normalizeTheme(value) {
   return String(value || '').toLowerCase() === 'light' ? 'light' : 'dark';
@@ -180,6 +180,7 @@ function applySettingsToForm(options = {}) {
     });
   }
   renderClocksSettings();
+  updateHubClocks();
   // Keep menu subtitles + about block in sync with current settings
   if (typeof refreshSettingsMenuSubtitles === 'function') {
     refreshSettingsMenuSubtitles();
@@ -350,23 +351,12 @@ function renderTemplatesLibrary() {
     item.setAttribute('role', 'button');
     item.setAttribute('tabindex', '0');
     item.className = 'tmpl-lib-item';
-    const lang = (typeof detectTemplateLang === 'function')
-      ? detectTemplateLang(tpl)
-      : { code: '', color: 'oklch(0.60 0.05 250)' };
-    item.style.setProperty('--tmpl-lang-color', lang.color);
-
     const num = document.createElement('div');
     num.className = 'tmpl-lib-num';
     num.textContent = String(n);
 
     const body = document.createElement('div');
     body.className = 'tmpl-lib-body';
-    if (lang.code) {
-      const langEl = document.createElement('span');
-      langEl.className = 'tmpl-lib-lang';
-      langEl.textContent = lang.code;
-      body.appendChild(langEl);
-    }
     const title = document.createElement('div');
     title.className = 'tmpl-lib-title';
     title.textContent = tpl.title || 'Без названия';
@@ -437,14 +427,7 @@ function renderTemplatesLibrary() {
       }
       const result = await insertTextIntoActiveChat(text);
       if (!result?.ok) {
-        const map = {
-          text_required: 'Шаблон пустой',
-          no_active_account: 'Выберите аккаунт',
-          account_frozen: 'Аккаунт заморожен',
-          no_active_chat: 'Откройте нужный чат',
-          insert_failed: 'Не удалось вставить',
-        };
-        setStatus(`Шаблон: ${map[result?.error] || result?.error || 'ошибка вставки'}`);
+        setStatus(templateInsertErrorText(result?.error));
         return;
       }
       setStatus(`Шаблон вставлен: ${tpl.title || 'Без названия'}`);

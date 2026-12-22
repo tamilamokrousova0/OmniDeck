@@ -15,6 +15,7 @@ import {
   selectedWebview,
   setActiveAccount,
   refreshActiveWebview,
+  updateAccountCardStatus,
 } from './accounts.js';
 import {
   ensureWebview,
@@ -95,7 +96,11 @@ async function init() {
   WaDeckImportantModule.init({ ...moduleCtx, setActiveAccount, isWebviewReady, safeExecuteInWebview });
   window.WaDeckUnreadFeed?.init?.({ ...moduleCtx, setActiveAccount, isWebviewReady, safeExecuteInWebview });
   WaDeckChatOpenModule.init({ isWebviewReady, sendWebviewInput, delay });
-  window.WaDeckSignalPanel?.init?.({ ...moduleCtx, setActiveAccount });
+  window.WaDeckSignalPanel?.init?.({
+    ...moduleCtx,
+    setActiveAccount,
+    onStatusChange: (accountId) => { updateAccountCardStatus(accountId); updateHubDashboard(); },
+  });
   if (typeof window.waDeck.onAutoUpdateStatus === 'function' && !state.autoUpdateUnsubscribe) {
     state.autoUpdateUnsubscribe = window.waDeck.onAutoUpdateStatus((payload) => {
       WaDeckAutoUpdateModule.handleAutoUpdateStatus(payload);

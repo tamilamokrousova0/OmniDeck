@@ -57,6 +57,12 @@ function handleEscapeUiReset() {
     closeConfirm(false);
     return true;
   }
+  // 4. Палитра цветов внутри окна аккаунта
+  const colorPopover = document.getElementById('account-color-popover');
+  if (isOpen(els.accountMenuModal) && isOpen(colorPopover)) {
+    colorPopover.classList.add('hidden');
+    return true;
+  }
   // 5. Account management modal
   if (isOpen(els.accountMenuModal)) {
     closeAccountMenu();
