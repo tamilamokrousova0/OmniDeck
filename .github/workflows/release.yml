@@ -159,7 +159,9 @@ jobs:
     needs:
       - build-mac
       - build-win
-    if: ${{ always() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+    # Именно success, а не «не failure»: если GitHub не выделил раннер, прежняя
+    # проверка пропускала job, и v0.14.1 сначала вышел без mac-файлов.
+    if: ${{ needs.build-mac.result == 'success' && needs.build-win.result == 'success' }}
 
     steps:
       - name: Checkout
@@ -169,6 +171,19 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           path: dist-artifacts
+
+      - name: Require complete set of artifacts
+        shell: bash
+        run: |
+          missing=0
+          for pattern in '*-arm64.dmg' '*-arm64.zip' '*-arm64.zip.sig' 'latest-mac.yml' \
+                         '*-portable-x64.exe' '*[0-9]-x64.exe' 'latest.yml'; do
+            if [ -z "$(find dist-artifacts -type f -name "$pattern" -size +0)" ]; then
+              echo "::error::Missing release artifact: $pattern"
+              missing=1
+            fi
+          done
+          exit "$missing"
 
       - name: Prepare release notes from changelog
         shell: bash
